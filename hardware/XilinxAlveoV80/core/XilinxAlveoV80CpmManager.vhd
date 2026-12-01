@@ -6,12 +6,12 @@
 -- Drives the CIPS S_AXI_LPD slave to manage the CPM5_DMA1 controller from PL
 -- fabric. It does two jobs over one AXI-Lite master:
 --
---  1) On the FIRST register transaction it programs the CPM5 BDF (address 
+--  1) On the FIRST register transaction it programs the CPM5 BDF (address
 --     translation) table, writing each entry's six 32-bit words in order (see
 --     XilinxAlveoV80CpmManagerPkg). The default single-entry table is an
 --     identity mapping, function 0, read+write enabled, 128 GiB aperture --
 --     reproducing the reference sequence (0xFCEA2420..0xFCEA2434, word +0x10 =
---     0xC2000000). Programming is deferred to the first register transaction 
+--     0xC2000000). Programming is deferred to the first register transaction
 --     (rather than done at reset) so the CPM5 is guaranteed past its own boot/CDO
 --     initialization and PCIe is up before the BDF entry is written -- a reset-
 --     time write was observed to read back as 0 (clobbered by / racing the CDO).

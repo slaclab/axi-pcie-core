@@ -335,7 +335,7 @@ begin
          sAxiLpd_awsize     => "010",            -- 4 bytes
          sAxiLpd_awburst    => "01",             -- INCR
          sAxiLpd_awlock     => '0',
-         sAxiLpd_awcache    => "0011",           -- normal non-cacheable bufferable
+         sAxiLpd_awcache    => "0000",           -- device non-bufferable, same as the removed axcache_const tie-off
          sAxiLpd_awprot     => msiWriteMaster.awprot,
          sAxiLpd_awqos      => (others => '0'),
          sAxiLpd_awvalid    => msiWriteMaster.awvalid,
@@ -354,7 +354,7 @@ begin
          sAxiLpd_arsize     => "010",
          sAxiLpd_arburst    => "01",
          sAxiLpd_arlock     => '0',
-         sAxiLpd_arcache    => "0011",
+         sAxiLpd_arcache    => "0000",           -- device non-bufferable, same as the removed axcache_const tie-off
          sAxiLpd_arprot     => msiReadMaster.arprot,
          sAxiLpd_arqos      => (others => '0'),
          sAxiLpd_arvalid    => msiReadMaster.arvalid,

@@ -116,7 +116,10 @@ architecture mapping of MigDmaBuffer is
 
 begin
 
-   ddrRdy <= ddrReady(3) & ddrReady(3) & ddrReady(2) & ddrReady(2) & ddrReady(1) & ddrReady(1) & ddrReady(0) & ddrReady(0);
+   -- DMA lane to MIG mapping is reversed so that DMA_SIZE_G<=4 uses SLR1 (MIG3/MIG2):
+   --    Lanes[1:0] -> MIG3 (SLR1), Lanes[3:2] -> MIG2 (SLR1)
+   --    Lanes[5:4] -> MIG1 (SLR0), Lanes[7:6] -> MIG0 (SLR0)
+   ddrRdy <= ddrReady(0) & ddrReady(0) & ddrReady(1) & ddrReady(1) & ddrReady(2) & ddrReady(2) & ddrReady(3) & ddrReady(3);
    U_axiReady : entity surf.SynchronizerVector
       generic map (
          TPD_G   => TPD_G,
@@ -209,66 +212,77 @@ begin
 
    GEN_XBAR : for i in 3 downto 0 generate
 
-      -- Help with timing
-      U_AxiRst : entity surf.RstPipeline
-         generic map (
-            TPD_G     => TPD_G,
-            INV_RST_G => false)
-         port map (
-            clk    => axisClk,
-            rstIn  => axisRst,
-            rstOut => axiReset(i));
+      BUILD_XBAR : if (2*i < DMA_SIZE_G) generate
 
-      -- Reuse the AxiPcieCrossbar for the MIGT DMA Buffer
-      U_XBAR : entity axi_pcie_core.AxiPcieCrossbar
-         generic map (
-            TPD_G             => TPD_G,
-            AXI_DMA_CONFIG_G  => DMA_AXI_CONFIG_C,
-            AXI_PCIE_CONFIG_G => INT_DMA_AXI_CONFIG_C,
-            DMA_SIZE_G        => 2)
-         port map (
-            axiClk                       => axisClk,
-            axiRst                       => axiReset(i),
-            -- Slave Write Masters
-            sAxiWriteMasters(3)          => unusedWriteMasters(i+4),  -- General Purpose AXI path
-            sAxiWriteMasters(2 downto 1) => axiWriteMasters(2*i+1 downto 2*i),
-            sAxiWriteMasters(0)          => unusedWriteMasters(i+0),  -- PIP path
-            -- Slave Write Slaves
-            sAxiWriteSlaves(3)           => unusedWriteSlaves(i+4),  -- General Purpose AXI path
-            sAxiWriteSlaves(2 downto 1)  => axiWriteSlaves(2*i+1 downto 2*i),
-            sAxiWriteSlaves(0)           => unusedWriteSlaves(i+0),  -- PIP path
-            -- Slave Read Masters
-            sAxiReadMasters(3)           => unusedReadMasters(i+4),  -- General Purpose AXI path
-            sAxiReadMasters(2 downto 1)  => axiReadMasters(2*i+1 downto 2*i),
-            sAxiReadMasters(0)           => unusedReadMasters(i+0),  -- PIP path
-            -- Slave Read Slaves
-            sAxiReadSlaves(3)            => unusedReadSlaves(i+4),  -- General Purpose AXI path
-            sAxiReadSlaves(2 downto 1)   => axiReadSlaves(2*i+1 downto 2*i),
-            sAxiReadSlaves(0)            => unusedReadSlaves(i+0),  -- PIP path
-            -- Master
-            mAxiWriteMaster              => syncWriteMasters(i),
-            mAxiWriteSlave               => syncWriteSlaves(i),
-            mAxiReadMaster               => syncReadMasters(i),
-            mAxiReadSlave                => syncReadSlaves(i));
+         -- Help with timing
+         U_AxiRst : entity surf.RstPipeline
+            generic map (
+               TPD_G     => TPD_G,
+               INV_RST_G => false)
+            port map (
+               clk    => axisClk,
+               rstIn  => axisRst,
+               rstOut => axiReset(i));
 
-      U_DdrSync : entity axi_pcie_core.MigClkConvtWrapper
-         generic map (
-            TPD_G => TPD_G)
-         port map (
-            -- USER AXI Memory Interface (axiClk domain)
-            axiClk         => axisClk,
-            axiRst         => axiReset(i),
-            axiWriteMaster => syncWriteMasters(i),
-            axiWriteSlave  => syncWriteSlaves(i),
-            axiReadMaster  => syncReadMasters(i),
-            axiReadSlave   => syncReadSlaves(i),
-            -- DDR AXI Memory Interface (ddrClk domain)
-            ddrClk         => ddrClk(i),
-            ddrRst         => ddrRst(i),
-            ddrWriteMaster => ddrWriteMasters(i),
-            ddrWriteSlave  => ddrWriteSlaves(i),
-            ddrReadMaster  => ddrReadMasters(i),
-            ddrReadSlave   => ddrReadSlaves(i));
+         -- Reuse the AxiPcieCrossbar for the MIGT DMA Buffer
+         U_XBAR : entity axi_pcie_core.AxiPcieCrossbar
+            generic map (
+               TPD_G             => TPD_G,
+               AXI_DMA_CONFIG_G  => DMA_AXI_CONFIG_C,
+               AXI_PCIE_CONFIG_G => INT_DMA_AXI_CONFIG_C,
+               DMA_SIZE_G        => 2)
+            port map (
+               axiClk                       => axisClk,
+               axiRst                       => axiReset(i),
+               -- Slave Write Masters
+               sAxiWriteMasters(3)          => unusedWriteMasters(i+4),  -- General Purpose AXI path
+               sAxiWriteMasters(2 downto 1) => axiWriteMasters(2*i+1 downto 2*i),
+               sAxiWriteMasters(0)          => unusedWriteMasters(i+0),  -- PIP path
+               -- Slave Write Slaves
+               sAxiWriteSlaves(3)           => unusedWriteSlaves(i+4),  -- General Purpose AXI path
+               sAxiWriteSlaves(2 downto 1)  => axiWriteSlaves(2*i+1 downto 2*i),
+               sAxiWriteSlaves(0)           => unusedWriteSlaves(i+0),  -- PIP path
+               -- Slave Read Masters
+               sAxiReadMasters(3)           => unusedReadMasters(i+4),  -- General Purpose AXI path
+               sAxiReadMasters(2 downto 1)  => axiReadMasters(2*i+1 downto 2*i),
+               sAxiReadMasters(0)           => unusedReadMasters(i+0),  -- PIP path
+               -- Slave Read Slaves
+               sAxiReadSlaves(3)            => unusedReadSlaves(i+4),  -- General Purpose AXI path
+               sAxiReadSlaves(2 downto 1)   => axiReadSlaves(2*i+1 downto 2*i),
+               sAxiReadSlaves(0)            => unusedReadSlaves(i+0),  -- PIP path
+               -- Master
+               mAxiWriteMaster              => syncWriteMasters(i),
+               mAxiWriteSlave               => syncWriteSlaves(i),
+               mAxiReadMaster               => syncReadMasters(i),
+               mAxiReadSlave                => syncReadSlaves(i));
+
+         U_DdrSync : entity axi_pcie_core.MigClkConvtWrapper
+            generic map (
+               TPD_G => TPD_G)
+            port map (
+               -- USER AXI Memory Interface (axiClk domain)
+               axiClk         => axisClk,
+               axiRst         => axiReset(i),
+               axiWriteMaster => syncWriteMasters(i),
+               axiWriteSlave  => syncWriteSlaves(i),
+               axiReadMaster  => syncReadMasters(i),
+               axiReadSlave   => syncReadSlaves(i),
+               -- DDR AXI Memory Interface (ddrClk domain)
+               ddrClk         => ddrClk(3-i),
+               ddrRst         => ddrRst(3-i),
+               ddrWriteMaster => ddrWriteMasters(3-i),
+               ddrWriteSlave  => ddrWriteSlaves(3-i),
+               ddrReadMaster  => ddrReadMasters(3-i),
+               ddrReadSlave   => ddrReadSlaves(3-i));
+
+      end generate;
+
+      BYPASS_XBAR : if (2*i >= DMA_SIZE_G) generate
+
+         ddrWriteMasters(3-i) <= AXI_WRITE_MASTER_INIT_C;
+         ddrReadMasters(3-i)  <= AXI_READ_MASTER_INIT_C;
+
+      end generate;
 
    end generate;
 

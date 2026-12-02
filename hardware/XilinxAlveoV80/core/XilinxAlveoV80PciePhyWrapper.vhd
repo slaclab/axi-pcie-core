@@ -24,6 +24,7 @@ use surf.AxiLitePkg.all;
 
 library axi_pcie_core;
 use axi_pcie_core.AxiPciePkg.all;
+use axi_pcie_core.XilinxAlveoV80CpmManagerPkg.all;
 
 library unisim;
 use unisim.vcomponents.all;
@@ -185,7 +186,8 @@ architecture mapping of XilinxAlveoV80PciePhyWrapper is
          mAxi_ruser         : in    std_logic_vector (127 downto 0);
          mAxi_wid           : out   std_logic_vector (15 downto 0);
          mAxi_wuser         : out   std_logic_vector (127 downto 0);
-         sAxiLpd_awaddr     : in    std_logic_vector (48 downto 0);
+         sAxiLpd_awaddr     : in    std_logic_vector (63 downto 0);
+         sAxiLpd_awregion   : in    std_logic_vector (3 downto 0);
          sAxiLpd_awlen      : in    std_logic_vector (7 downto 0);
          sAxiLpd_awsize     : in    std_logic_vector (2 downto 0);
          sAxiLpd_awburst    : in    std_logic_vector (1 downto 0);
@@ -203,7 +205,8 @@ architecture mapping of XilinxAlveoV80PciePhyWrapper is
          sAxiLpd_bresp      : out   std_logic_vector (1 downto 0);
          sAxiLpd_bvalid     : out   std_logic;
          sAxiLpd_bready     : in    std_logic;
-         sAxiLpd_araddr     : in    std_logic_vector (48 downto 0);
+         sAxiLpd_araddr     : in    std_logic_vector (63 downto 0);
+         sAxiLpd_arregion   : in    std_logic_vector (3 downto 0);
          sAxiLpd_arlen      : in    std_logic_vector (7 downto 0);
          sAxiLpd_arsize     : in    std_logic_vector (2 downto 0);
          sAxiLpd_arburst    : in    std_logic_vector (1 downto 0);
@@ -258,14 +261,26 @@ begin
          rstOut => axiRst);
 
    -------------------------------------------------------------------------
-   -- PL CPM5 manager: after a register access it programs the CPM5_DMA1 BDF
-   -- address-translation table, then services DMA interrupts by writing
-   -- TX_IRQ_CSR (0xFCEA0E7C) via S_AXI_LPD to raise the PCIe TX MSI directly,
-   -- replacing the defective CPM5 bridge1 usr_irq_req / usr_irq_ack handshake.
+   -- PL CPM5 manager: a payload-agnostic engine (XilinxAlveoV80CpmManager) that,
+   -- on the first host register access, replays the STARTUP_WRITES_G list below,
+   -- then services DMA interrupts by writing TX_IRQ_CSR (0xFCEA0E7C) to raise the
+   -- PCIe TX MSI directly (replacing the defective CPM5 bridge1 usr_irq_req /
+   -- usr_irq_ack handshake).
+   --
+   -- STARTUP_WRITES_G is composed here, where the meaning lives:
+   --   1) NOC_CACHE_CONF_C : set the CPM5 NoC AxCACHE behavior on the PCIe BAR2 ->
+   --      NOC_PMC_AXI_0 path.
+   --   2) the flattened default BDF address-translation table (identity mapping).
+   -- They are applied in this order (NoC cache config first, then BDF).
+   --
+   -- NOTE: the NOC_CACHE_CONF_C values are specific to the current PCIe BAR2
+   -- aperture / steering in the block design. If BAR2 changes, those register
+   -- writes must be updated to match (see XilinxAlveoV80CpmManagerPkg).
    -------------------------------------------------------------------------
    U_CpmManager : entity axi_pcie_core.XilinxAlveoV80CpmManager
       generic map (
-         TPD_G => TPD_G)
+         TPD_G            => TPD_G,
+         STARTUP_WRITES_G => NOC_CACHE_CONF_C & genBdfWrites(CPM_BDF_TABLE_BASE_C, CPM_BDF_TABLE_DEFAULT_C))
       port map (
          -- Clock and Reset
          clk             => clk,
@@ -273,9 +288,9 @@ begin
          -- Interrupt Interface
          dmaIrq          => dmaIrq,
          -- Status
-         bdfDone         => open,
+         startupDone     => open,
          hostAccess      => hostAccess,
-         -- AXI-Lite Master (drives the CIPS S_AXI_LPD slave)
+         -- AXI-Lite Master (routed to the CPM5 registers via sAxiLpd -> NoC)
          axilWriteMaster => msiWriteMaster,
          axilWriteSlave  => msiWriteSlave,
          axilReadMaster  => msiReadMaster,
@@ -314,15 +329,16 @@ begin
          plRefClk           => clk,
          plRstN             => plRstN,
          pciRstN            => pciRstN,
-         -- LPD AXI4 Slave Interface (PL MSI generator -> CPM5 TX_IRQ_CSR)
+         -- PL CPM5 manager port (axi_noc_0/S01_AXI -> cips/NOC_PMC_AXI_0 -> CPM5 registers)
          -- AXI-Lite master mapped onto the AXI4 slave (single-beat 32-bit).
          sAxiLpd_awaddr(31 downto 0)  => msiWriteMaster.awaddr(31 downto 0),
-         sAxiLpd_awaddr(48 downto 32) => (others => '0'),
+         sAxiLpd_awaddr(63 downto 32) => (others => '0'),
+         sAxiLpd_awregion             => (others => '0'),
          sAxiLpd_awlen      => (others => '0'),  -- single beat
          sAxiLpd_awsize     => "010",            -- 4 bytes
          sAxiLpd_awburst    => "01",             -- INCR
          sAxiLpd_awlock     => '0',
-         sAxiLpd_awcache    => "0011",           -- normal non-cacheable bufferable
+         sAxiLpd_awcache    => "0000",           -- device non-bufferable, same as the removed axcache_const tie-off
          sAxiLpd_awprot     => msiWriteMaster.awprot,
          sAxiLpd_awqos      => (others => '0'),
          sAxiLpd_awvalid    => msiWriteMaster.awvalid,
@@ -336,12 +352,13 @@ begin
          sAxiLpd_bvalid     => msiWriteSlave.bvalid,
          sAxiLpd_bready     => msiWriteMaster.bready,
          sAxiLpd_araddr(31 downto 0)  => msiReadMaster.araddr(31 downto 0),
-         sAxiLpd_araddr(48 downto 32) => (others => '0'),
+         sAxiLpd_araddr(63 downto 32) => (others => '0'),
+         sAxiLpd_arregion             => (others => '0'),
          sAxiLpd_arlen      => (others => '0'),
          sAxiLpd_arsize     => "010",
          sAxiLpd_arburst    => "01",
          sAxiLpd_arlock     => '0',
-         sAxiLpd_arcache    => "0011",
+         sAxiLpd_arcache    => "0000",           -- device non-bufferable, same as the removed axcache_const tie-off
          sAxiLpd_arprot     => msiReadMaster.arprot,
          sAxiLpd_arqos      => (others => '0'),
          sAxiLpd_arvalid    => msiReadMaster.arvalid,

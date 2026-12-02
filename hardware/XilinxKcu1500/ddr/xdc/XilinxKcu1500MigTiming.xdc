@@ -26,7 +26,7 @@ set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_MigDmaBuffer/GEN_FIFO[5].U_A
 set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_MigDmaBuffer/GEN_XBAR[2].BUILD_XBAR.U_DdrSync}]
 set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_MigDmaBuffer/GEN_XBAR[2].BUILD_XBAR.U_XBAR}]
 
-set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_Mig/U_Mig0}]
+set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_Mig/GEN_MIG0.U_Mig0}]
 set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_MigDmaBuffer/GEN_FIFO[6].U_AxiFifo}]
 set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_MigDmaBuffer/GEN_FIFO[7].U_AxiFifo}]
 set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_MigDmaBuffer/GEN_XBAR[3].BUILD_XBAR.U_DdrSync}]

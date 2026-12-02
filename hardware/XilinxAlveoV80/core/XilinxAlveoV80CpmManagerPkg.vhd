@@ -97,10 +97,45 @@ package XilinxAlveoV80CpmManagerPkg is
    -----------------------------------------------------------------------------
    -- NoC cache-configuration payload
    -----------------------------------------------------------------------------
-   -- CPM5 register writes that set the NoC AxCACHE behavior on the PCIe BAR2 ->
-   -- NOC_PMC_AXI_0 path (re-establishing the non-cacheable behavior the removed
-   -- SmartConnect-route axcache tie-off used to force). These values track the
-   -- BAR2 aperture -- see XilinxAlveoV80PciePhyWrapper.
+   -- CPM5_DMA1 bridge master-window attribute registers (mst_win_attr_entry_reg<N>,
+   -- AM012 / CPM5_DMA_CSR Module Register Summary). They set the AxCACHE that the bridge drives on
+   -- the CPM_PCIE_NOC_0 master for the PCIe BAR2 window (AXI base 0x6_0000_0000,
+   -- 4 GB), re-establishing the AxCACHE = 0000 behavior that the removed
+   -- SmartConnect-route axcache tie-off used to force.
+   --   0xFCEA0F1C mst_win_attr_entry_reg0 = 0x00000100 :
+   --        rsvd           31:22  0x0    Reserved. Read returns 0 for this field.
+   --        awcache        21:18  0x0    AWCache
+   --        arcache        17:14  0x0    ARCache
+   --        steering       13:10  0x0    Steering (Goes out in tuser)
+   --        smid            9:0   0x0    SMID (Goes out in tuser)
+   --   0xFCEA0F20 mst_win_attr_entry_reg1 = 0x80000040 :
+   --        update_enable  31     0x1    Set to 1 to update entry. Read returns 1 for this field always.
+   --        rsvd           30:14  0x0    Reserved. Read returns 0 for this field.
+   --        entry_num      13:6   0x1    Entry Number
+   --        awprot          5:3   0x0    AWProt
+   --        arprot          2:0   0x0    ARProt
+   -- If the BAR2 steering changes, e.g. if the NoC or CPM configuration is changed,
+   -- find <vivado_project>/<vivado_project>.runs/impl_1/gen_files/cpm_win_data.cdo
+   -- There look for the section programming 0xFCEA0F28 (mst_noc_badr_tbl_entry_reg0)
+   -- this corresponds to the Noc Address (Base Address for Translation) [43:12].
+   -- Use this to match the BAR2 address. The following write to 0xFCEA0F1C will
+   -- set AxCACHE (the two CC values), that need to be written below. The write to
+   -- 0xFCEA0F20 only targets the correct entry in the table. For example:
+   --     #PCIe 1 Windows programming
+   --     write 0xfcea0f10 0x80000000
+   --     write 0xfcea0f28 0x0
+   --     write 0xfcea0f2c 0x80000000
+   --     write 0xfcea0f14 0x0
+   --     write 0xfcea0f18 0x80001600
+   --     write 0xfcea0f1c 0xcd500
+   --     write 0xfcea0f20 0x80000000
+   --     write 0xfcea0f28 0x600000     <----- setting AXI base 0x6_0000_0000
+   --     write 0xfcea0f2c 0x80100000
+   --     write 0xfcea0f14 0x0
+   --     write 0xfcea0f18 0x80083a20
+   --     write 0xfcea0f1c 0xcc100      <----- cc means axcache = 0'b0011, needs to be 0
+   --     write 0xfcea0f20 0x80000040   <----- registers the setting to the correct entry
+
    constant NOC_CACHE_CONF_C : CpmRegWriteArray := (
       0 => (addr => x"FCEA0F1C", data => x"00000100"),
       1 => (addr => x"FCEA0F20", data => x"80000040"));

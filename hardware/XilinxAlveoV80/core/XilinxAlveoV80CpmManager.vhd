@@ -24,8 +24,8 @@
 --     emitted). dmaIrq is not serviced until the start-up writes have completed.
 --
 -- The AXI-Lite master is routed to the CPM5 register space by the block design
--- (on the V80 this currently goes out the external sAxiLpd port into the CPM
--- NoC); how it gets there is not this block's concern.
+-- (on the V80 this currently goes out the external sAxiLpd port into axi_noc_0
+-- and on to cips/NOC_PMC_AXI_0); how it gets there is not this block's concern.
 -------------------------------------------------------------------------------
 -- This file is part of 'axi-pcie-core'.
 -- It is subject to the license terms in the LICENSE.txt file found in the

@@ -718,15 +718,16 @@ proc create_root_design { parentCell } {
   assign_bd_address -offset 0x0 -range 0x002000000000 -target_address_space [get_bd_addr_spaces sAxi] [get_bd_addr_segs cips/NOC_CPM_PCIE_0/pspmc_0_psv_noc_pcie_2] -force
 
   # ---------------------------------------------------------------------------
-  # sAxiLpd -> PMC register/flash space via axi_noc_0 (S01_AXI -> M00_AXI)
+  # sAxiLpd -> CPM5 register space via axi_noc_0 (S01_AXI -> M00_AXI)
   #
-  # The external PL master now reaches the PMC peripherals through the NoC
+  # The external PL master now reaches the CPM5 registers through the NoC
   # instead of the (removed) CIPS S_AXI_LPD slave: sAxiLpd drives axi_noc_0
   # S01_AXI, which shares the single M00_AXI -> cips/NOC_PMC_AXI_0 egress with
   # the CPM PCIe BAR2 master. sAxiLpd is a plain 32-bit master, so its space maps
-  # each PMC slave segment at its native global address (identity, no remap).
-  # Only the segments used for OSPI reprogramming / POR reset are mapped; the
-  # rest are excluded to avoid unassigned-segment critical warnings.
+  # the slave segment at its native global address (identity, no remap).
+  # Only the CPM register aperture (pspmc_0_psv_cpm, 0xFC00_0000, 16 MB) is
+  # mapped, for the CPM5 start-up writes and the TX_IRQ_CSR MSI write; the rest
+  # are excluded to avoid unassigned-segment critical warnings.
   # ---------------------------------------------------------------------------
   set lpd_space [get_bd_addr_spaces sAxiLpd]
 

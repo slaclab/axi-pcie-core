@@ -81,11 +81,11 @@ the host depends on the PCIe PHY family:
   enabled.
 - **Versal boards** (V80): the board supports only MSI interrupts.
   ``dmaIrq`` is serviced by ``XilinxAlveoV80CpmManager``, which writes the CPM5
-  ``TX_IRQ_CSR`` register (``0xFCEA0E7C``) over the ``sAxiLpd`` port routed
-  through the CPM NoC to raise the MSI directly.  This is necessary because the
-  CPM interrupt interface was not delivering the interrupt.  (The same manager
-  also performs a one-time set of CPM5 configuration register writes at
-  start-up.)
+  ``TX_IRQ_CSR`` register (``0xFCEA0E7C``) over the ``sAxiLpd`` port, routed
+  through ``axi_noc_0`` into the CIPS ``NOC_PMC_AXI_0`` port, to raise the MSI
+  directly.  This is necessary because the CPM interrupt interface was not
+  delivering the interrupt.  (The same manager also performs a one-time set of
+  CPM5 configuration register writes at start-up.)
 
 The host-side ``datadev`` kernel driver (``aes-stream-drivers``) services the
 interrupt: it reads the completion status words from the descriptor ring,

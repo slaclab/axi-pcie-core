@@ -759,7 +759,7 @@ proc create_root_design { parentCell } {
   #
   # PCIe BAR2 traffic is steered (CPM_PCIE1_PF0_BAR2_BRIDGE_STEERING =
   # CPM_PCIE_NOC_0) out of the CPM onto axi_noc_0, which bridges to the CIPS
-  # NOC_PMC_AXI_0 slave and so into the PMC register/flash space. 
+  # NOC_PMC_AXI_0 slave and so into the PMC register/flash space.
   # ---------------------------------------------------------------------------
   set pcie_noc_space [get_bd_addr_spaces cips/CPM_PCIE_NOC_0]
 

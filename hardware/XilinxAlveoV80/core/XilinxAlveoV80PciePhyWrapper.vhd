@@ -329,7 +329,7 @@ begin
          plRefClk           => clk,
          plRstN             => plRstN,
          pciRstN            => pciRstN,
-         -- LPD AXI4 Slave Interface (PL MSI generator -> CPM5 TX_IRQ_CSR)
+         -- PL CPM5 manager port (axi_noc_0/S01_AXI -> cips/NOC_PMC_AXI_0 -> CPM5 registers)
          -- AXI-Lite master mapped onto the AXI4 slave (single-beat 32-bit).
          sAxiLpd_awaddr(31 downto 0)  => msiWriteMaster.awaddr(31 downto 0),
          sAxiLpd_awaddr(63 downto 32) => (others => '0'),

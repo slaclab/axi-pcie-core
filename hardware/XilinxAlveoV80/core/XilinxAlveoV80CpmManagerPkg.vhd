@@ -107,7 +107,7 @@ package XilinxAlveoV80CpmManagerPkg is
    --        awcache        21:18  0x0    AWCache
    --        arcache        17:14  0x0    ARCache
    --        steering       13:10  0x0    Steering (Goes out in tuser)
-   --        smid            9:0   0x0    SMID (Goes out in tuser)
+   --        smid            9:0   0x100  SMID (Goes out in tuser), same value the CDO programs
    --   0xFCEA0F20 mst_win_attr_entry_reg1 = 0x80000040 :
    --        update_enable  31     0x1    Set to 1 to update entry. Read returns 1 for this field always.
    --        rsvd           30:14  0x0    Reserved. Read returns 0 for this field.
@@ -133,7 +133,7 @@ package XilinxAlveoV80CpmManagerPkg is
    --     write 0xfcea0f2c 0x80100000
    --     write 0xfcea0f14 0x0
    --     write 0xfcea0f18 0x80083a20
-   --     write 0xfcea0f1c 0xcc100      <----- cc means axcache = 0'b0011, needs to be 0
+   --     write 0xfcea0f1c 0xcc100      <----- cc means axcache = 4'b0011, needs to be 0
    --     write 0xfcea0f20 0x80000040   <----- registers the setting to the correct entry
 
    constant NOC_CACHE_CONF_C : CpmRegWriteArray := (

@@ -487,6 +487,12 @@ class VersalPmc(pr.Device):
             If True, read every programmed page back through the DAC window and
             compare against the file.
         """
+
+        # The CPM5 NoC cache-configuration writes (XilinxAlveoV80CpmManager
+        # start-up list) only replay on the first BAR0 access.  Force one here
+        # so the BAR2 DAC writes below never go out with the default AxCACHE.
+        self.parent.AxiVersion.FpgaVersion.get(read=True)
+
         if start is None:
             start = self.DEFAULT_START
 

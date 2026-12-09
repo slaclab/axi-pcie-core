@@ -55,3 +55,14 @@ a test needs a VHDL stand-in that is loaded by the top-level `ruckus.tcl`:
 | `HbmDmaBufferV2IpCore` (Xilinx HBM IP) | `hardware/XilinxVariumC1100/tb/HbmDmaBufferV2IpCore.vhd` | Same entity name and ports as the component declaration (default binding) |
 | `surf.ClockManagerUltraScale` (MMCM) | `hardware/XilinxVariumC1100/tb/ClockManagerUltraScaleSim.vhd` | Compiled into the `surf` library; the surf GHDL import does not provide this entity |
 | XPM FIFOs | surf inferred FIFOs | `SYNTH_MODE_G => "inferred"` on the DUT |
+
+## Rogue Tests
+
+`tests/python/test_CmsProxyRogue.py` runs the PyRogue `CmsSubsystem` against a
+software model of the CMS mailbox, with no simulator or hardware. It needs Rogue
+and the surf Python package, and is skipped when either is missing (the CI Python
+environment has no Rogue).
+
+```bash
+PYTHONPATH=$PWD/python:<surf>/python python -m pytest -n 0 tests/python/test_CmsProxyRogue.py
+```

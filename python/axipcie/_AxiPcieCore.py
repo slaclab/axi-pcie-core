@@ -303,11 +303,42 @@ class AxiPcieCore(pr.Device):
                     for i, cls in enumerate(slotClasses):
                         if cls is None:
                             continue
+
+                        # Tracks whether a module is actually seated in this
+                        # cage. Starts True (device starts enabled, matching
+                        # every other slotClasses branch); _start() below
+                        # corrects it once the CMS Mailbox can be read.
+                        #
+                        # Passed as enableDeps rather than toggling .enable
+                        # directly: EnableVariable.get()/.value() checks this
+                        # dependency BEFORE a manually-set enable flag, and
+                        # _updateBlockEnable() -- what actually gates hardware
+                        # block transactions -- consults .value(), not the raw
+                        # flag. So once this is set False, no later GUI click,
+                        # EPICS put, or VirtualClient call can re-enable the
+                        # device's block transactions, even by calling
+                        # enable.set(True) directly. This matters because a
+                        # register read on an empty cage triggers a real I2C
+                        # transaction the CMS firmware NAKs, and
+                        # _Mailbox._pollWorker has no exception handling
+                        # around a failed/invalidated transaction -- one such
+                        # failure can crash the single worker thread shared by
+                        # every cage on this CmsBridge, breaking a populated
+                        # cage too.
+                        present = pr.LocalVariable(
+                            name   = f'CagePresent[{i}]',
+                            value  = True,
+                            mode   = 'RW',
+                            hidden = True,
+                        )
+                        self.add(present)
+
                         self.add(cls(
-                            name    = f'{cls.__name__}[{i}]',
-                            offset  = qsfpOffset[i],
-                            memBase = self.CmsBridge.proxy,
-                            enabled = False, # enabled=False because I2C are slow transactions and might "log jam" register transaction pipeline
+                            name       = f'{cls.__name__}[{i}]',
+                            offset     = qsfpOffset[i],
+                            memBase    = self.CmsBridge.proxy,
+                            enabled    = False, # enabled=False because I2C are slow transactions and might "log jam" register transaction pipeline
+                            enableDeps = [present],
                         ))
 
                         # SFP+ module in a QSFP cage (QSFP-to-SFP+ adapter): the CMS firmware only serves I2C address A0h.
@@ -363,6 +394,45 @@ class AxiPcieCore(pr.Device):
                 errMsg = f'ERROR: {self.path}.boardType = {self.boardType} != {self.path}.AxiVersion.PCIE_HW_TYPE_G = {PCIE_HW_TYPE_G}'
                 click.secho(errMsg, bg='red')
                 raise ValueError(errMsg)
+
+            # Disable an EMPTY QSFP/SFP cage before anything ever reads it.
+            #
+            # Boards on this branch (XilinxAlveoU55c, XilinxVariumC1100) read
+            # transceivers through the CMS Mailbox. A register read on a cage
+            # with no module triggers a real I2C transaction that the CMS
+            # firmware NAKs, reported back as HOST_MSG_ERR_REG != 0 ('RESP:
+            # 10' observed on hardware). See the CagePresent note above for
+            # why that failure matters beyond just this one cage.
+            #
+            # QSFP_MODPRS_L is read through CMS_OP_READ_MODULE_LOW_SPEED_IO,
+            # a GPIO status read at the connector, not an I2C transaction to
+            # the module -- safe to read with nothing plugged in. 0 = present.
+            # The LowSpeedIo device is always named 'QsfpLowSpeedIo[i]',
+            # regardless of whether this cage holds a Qsfp or an Sfp (an
+            # adapter): CmsSubsystem above is constructed with
+            # moduleType='QSFP' unconditionally.
+            if hasattr(self, 'CmsBridge'):
+                for i in range(2):
+                    xcvr = self.node(f'Qsfp[{i}]') or self.node(f'Sfp[{i}]')
+
+                    if xcvr is None:
+                        continue
+
+                    lowSpeedIo = self.CmsBridge.node(f'QsfpLowSpeedIo[{i}]')
+
+                    if lowSpeedIo is None:
+                        continue
+
+                    present = lowSpeedIo.QSFP_MODPRS_L.get(read=True) == 0
+
+                    if not present:
+                        # updateGroup() is required here, not cosmetic: a
+                        # bare .set(False) does not propagate to the
+                        # enableDeps listener outside an update group, which
+                        # leaves the cage's blocks gated ON despite this flag
+                        # reading False.
+                        with self.root.updateGroup():
+                            self.node(f'CagePresent[{i}]').set(False)
 
         # Set the flag
         self.startArmed = False

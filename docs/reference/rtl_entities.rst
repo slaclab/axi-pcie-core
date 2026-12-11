@@ -787,8 +787,8 @@ After the first ack, the request stays asserted until ``dmaIrq`` clears or
    them unconnected always runs the INTx handshake, so its PCIe IP must be
    configured INTx-only.  If MSI is enabled in the IP, connect the PHY's
    ``msi_enable`` (and MSI-X enable, if used) status output to these inputs,
-   as the ``XilinxAlveoU55c``, ``XilinxVariumC1100``, and ``BittWareXupVv8``
-   wrappers do.
+   as the ``XilinxKcu116``, ``XilinxAlveoU55c``, ``XilinxVariumC1100``, and
+   ``BittWareXupVv8`` wrappers do.
 
 Generics
 ~~~~~~~~

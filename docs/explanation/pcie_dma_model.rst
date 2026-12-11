@@ -72,8 +72,8 @@ the host depends on the PCIe PHY family:
   ``Deassert_INTA``, so the FSM waits for that ack before returning to idle.
   For MSI or MSI-X there is no deassert message and no second ack, so the FSM
   returns to idle directly.  The FSM selects the handshake at run time from
-  its ``msiEnable`` / ``msixEnable`` inputs, which the U55C, C1100, and
-  XUP-VV8 wrappers drive from the PHY's ``msi_enable`` status output.
+  its ``msiEnable`` / ``msixEnable`` inputs, which the KCU116, U55C, C1100,
+  and XUP-VV8 wrappers drive from the PHY's ``msi_enable`` status output.
   Wrappers that leave these inputs unconnected always use the INTx handshake.
 - **UltraScale boards** (KCU1500, KCU105, PC821, AlphaData KU3,
   PgpCard G4): ``dmaIrq`` drives the PHY's ``intx_msi_request`` input

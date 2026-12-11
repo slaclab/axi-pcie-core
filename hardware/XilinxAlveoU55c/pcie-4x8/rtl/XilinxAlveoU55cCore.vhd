@@ -116,7 +116,7 @@ architecture mapping of XilinxAlveoU55cCore is
 
    constant XBAR_I2C_CONFIG_C : AxiLiteCrossbarMasterConfigArray(1 downto 0) := (
       0               => (
-         baseAddr     => x"0007_0000",   -- Proxy address of the Si5394 in _AxiPcieCore.py
+         baseAddr     => x"0007_0000",  -- Proxy address of the Si5394 in _AxiPcieCore.py
          addrBits     => 14,            -- Si5394I2c only uses 14b of address
          connectivity => x"FFFF"),
       1               => (

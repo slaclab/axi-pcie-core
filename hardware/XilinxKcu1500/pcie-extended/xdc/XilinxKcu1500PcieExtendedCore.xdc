@@ -8,7 +8,7 @@
 ## the terms contained in the LICENSE.txt file.
 ##############################################################################
 
-set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_Extended}]
+set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_ExtendedCore}]
 
 ####################
 # PCIe Constraints #
@@ -66,7 +66,7 @@ set_property -dict { PACKAGE_PIN AR26 IOSTANDARD LVCMOS18 } [get_ports {pciRstL}
 create_clock -period 10.000 -name pciExtRefClkP [get_ports {pciExtRefClkP}]
 
 set_clock_groups -asynchronous -group [get_clocks -include_generated_clocks {pciExtRefClkP}] -group [get_clocks -include_generated_clocks {pciRefClkP}]
-set_clock_groups -asynchronous -group [get_clocks -include_generated_clocks {pciExtRefClkP}] -group [get_clocks -include_generated_clocks {userClkP}] -group [get_clocks -include_generated_clocks {emcClk}]
+set_clock_groups -asynchronous -group [get_clocks -include_generated_clocks {pciExtRefClkP}] -group [get_clocks -include_generated_clocks {userClkP}]
 
 set_false_path -from [get_ports {pciRstL}]
 set_false_path -through [get_nets {U_ExtendedCore/REAL_PCIE.U_AxiPciePhy/sysRstL}]

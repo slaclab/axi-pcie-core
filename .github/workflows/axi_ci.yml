@@ -40,8 +40,9 @@ jobs:
 
       - name: Python Syntax Check
         run: |
-          python -m compileall -f python/ scripts/ tests/
-          flake8 --count python/ scripts/ tests/
+          python -m compileall -f python/ tests/
+          python -m py_compile scripts/updatePcieFpga
+          flake8 --count python/ tests/ scripts/updatePcieFpga
 
 # ----------------------------------------------------------------------------
 
@@ -105,8 +106,6 @@ jobs:
           activate-environment: sudo_rogue_axpcie_surf_env_v3
           channels: conda-forge,tidair-tag
           python-version: '3.10'
-          cache-environment: true
-          cache-environment-key: ${{ runner.os }}-focal-conda-v2
 
       - name: Install Dependencies
         shell: bash -l {0}

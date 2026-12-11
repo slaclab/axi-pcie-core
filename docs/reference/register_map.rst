@@ -136,25 +136,49 @@ offset ``0x400`` and above.
      - RO
      - Free-running 1 Hz up-time counter in seconds
        (from ``surf.axi.AxiVersion``).
-   * - ``0x010``
-     - ``DeviceDna``
-     - 63:0
-     - RO
-     - Xilinx Device DNA (64-bit unique ID from EFUSE_DNA primitive;
-       from ``surf.axi.AxiVersion``).
-   * - ``0x020``
+   * - ``0x100``
+     - ``FpgaReloadHalt``
+     - 0
+     - RW
+     - Halt the FPGA reload sequence (from ``surf.axi.AxiVersion``).
+   * - ``0x104``
+     - ``FpgaReload``
+     - 0
+     - RW
+     - Trigger an IPROG reload of the FPGA (from ``surf.axi.AxiVersion``).
+   * - ``0x108``
+     - ``FpgaReloadAddress``
+     - 31:0
+     - RW
+     - PROM address used by ``FpgaReload`` (from ``surf.axi.AxiVersion``).
+   * - ``0x10C``
+     - ``UserReset``
+     - 0
+     - RW
+     - Application reset; drives ``cardResetOut`` (from ``surf.axi.AxiVersion``).
+   * - ``0x300``
      - ``FdSerial``
      - 63:0
      - RO
      - DS2411 1-wire silicon serial number (board-level, when present;
        from ``surf.axi.AxiVersion``).
-   * - ``0x030``
-     - ``DnaValue``
+   * - ``0x500``
+     - ``DeviceId``
+     - 31:0
+     - RO
+     - ``DEVICE_ID_G`` generic, set to ``DRIVER_TYPE_ID_G`` by ``AxiPcieReg``
+       (from ``surf.axi.AxiVersion``).
+   * - ``0x600``
+     - ``GitHash``
+     - 159:0
+     - RO
+     - Git hash of the build (from ``surf.axi.AxiVersion``).
+   * - ``0x700``
+     - ``DeviceDna``
      - 127:0
      - RO
-     - Extended DNA / UID register (128-bit;
-       from ``surf.axi.AxiVersion``).
-   * - ``0x200``
+     - Xilinx Device DNA (from ``surf.axi.AxiVersion``).
+   * - ``0x800``
      - ``BuildStamp``
      - 2047:0
      - RO
@@ -169,7 +193,7 @@ offset ``0x400`` and above.
      - ``Reserved``
      - 31:0
      - RO
-     - Reserved, reads zero.
+     - Reserved, reads ``0x00000001``.
    * - ``0x408``
      - ``DRIVER_TYPE_ID_G``
      - 31:0
@@ -180,7 +204,8 @@ offset ``0x400`` and above.
      - ``XIL_DEVICE_G``
      - 31:0
      - RO
-     - Device family: 0 = UltraScale, 1 = 7-Series.
+     - Device family: 0 = ULTRASCALE, 1 = 7SERIES, 2 = ULTRASCALE_PLUS,
+       3 = VERSAL, 0xFFFFFFFF = unknown.
    * - ``0x410``
      - ``DMA_CLK_FREQ_C``
      - 31:0
@@ -190,7 +215,8 @@ offset ``0x400`` and above.
      - ``BOOT_PROM_G``
      - 31:0
      - RO
-     - Boot PROM type: 0 = BPI, 1 = SPIx8, 2 = SPIx4.
+     - Boot PROM type: 0 = BPI, 1 = SPIx8, 2 = SPIx4, 3 = PS (Versal PMC/OSPI),
+       0xFFFFFFFF = undefined.
    * - ``0x418``
      - ``DMA_AXIS_CONFIG_G`` (packed)
      - 31:0

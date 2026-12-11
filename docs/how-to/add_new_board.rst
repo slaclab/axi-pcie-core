@@ -177,15 +177,18 @@ Every board must supply its own ``AxiPciePkg.vhd`` in
        -- PCIe PHY AXI Configuration
        constant AXI_PCIE_CONFIG_C : AxiConfigType := (
           ADDR_WIDTH_C => 64,              -- 64-bit address interface
-          DATA_BYTES_C => 32,              -- 256-bit data bus (PCIe Gen3x8/Gen4x8)
+          DATA_BYTES_C => 32,              -- 256-bit data bus (must match the PCIe IP AXI width)
           ID_BITS_C    => 4,               -- up to 16 DMA IDs
           LEN_BITS_C   => 8);              -- 8-bit AWLEN/ARLEN interface
 
     end package AxiPciePkg;
 
-``DATA_BYTES_C`` encodes the PCIe data-bus width in bytes: 16 for 128-bit
-(Gen3x4), 32 for 256-bit (Gen3x8 or Gen4x8), 64 for 512-bit (Gen3x16 or
-Gen4x16).  All other fields are fixed across all supported boards.
+``DATA_BYTES_C`` is the AXI data-bus width of the PCIe IP in bytes and must
+match the width configured in the ``.xci``: 32 for the boards whose PHY is
+built with a 256-bit AXI interface (KCU105, KCU116, KCU1500, PC821, KU3,
+PgpCardG4) and 64 for those built with a 512-bit interface (U50, U200, U250,
+U280, U55c/C1100, VCU128, XUP-VV8, V80).  All other fields are fixed across
+all supported boards.
 
 Reference: :repo:`hardware/XilinxKcu1500/rtl/AxiPciePkg.vhd`.
 
@@ -194,11 +197,15 @@ Step 4: Provision the PCIe IP ``.xci``
 
 Generate the PCIe endpoint IP from the Vivado IP catalog:
 
-* For **PCIe Gen3** targets (``xilinx.com:ip:axi_pcie3:3.0``): run the IP
+* For **UltraScale** devices (``xilinx.com:ip:axi_pcie3:3.0``): run the IP
   customisation wizard, configure lane count, reference-clock frequency, and
   AXI data width, then export the ``.xci``.
-* For **PCIe Gen4 / XDMA** targets (``xilinx.com:ip:xdma:4.1``): same
-  procedure using the XDMA catalog entry.
+* For **UltraScale+** devices, any PCIe generation (``xilinx.com:ip:xdma:4.1``
+  in AXI Bridge mode): same procedure using the XDMA catalog entry.  Every
+  UltraScale+ board in the tree uses this IP, including the Gen3
+  U200/U250/U280/U50/VCU128/KCU116.
+* For **Versal** devices the PCIe endpoint comes from the CPM block design;
+  see ``hardware/XilinxAlveoV80/bd/``.
 
 Once the IP is customised, the preferred delivery method is to **pre-compile it
 to a ``.dcp`` checkpoint** (see :doc:`/explanation/architecture` for rationale).
@@ -282,7 +289,7 @@ The board-level ``ruckus.tcl`` is the entry point that downstream project
 ``ruckus.tcl`` files source via ``loadRuckusTcl``.  It must:
 
 1. Source the shared ruckus library, which enforces submodule version locks
-   (ruckus ≥ 4.24.2, surf ≥ 2.71.0) and loads all of ``shared/rtl/`` and
+   (ruckus ≥ 4.33.1, surf ≥ 2.77.0) and loads all of ``shared/rtl/`` and
    ``shared/ip/`` into the ``axi_pcie_core`` VHDL library.
 2. Validate the Vivado part number for the target device.
 3. Load board-specific RTL sources and constraints.
@@ -293,7 +300,7 @@ The board-level ``ruckus.tcl`` is the entry point that downstream project
     # Load RUCKUS environment and library
     source $::env(RUCKUS_PROC_TCL)
 
-    # Load shared source code (enforces ruckus >= 4.24.2, surf >= 2.71.0)
+    # Load shared source code (enforces ruckus >= 4.33.1, surf >= 2.77.0)
     loadRuckusTcl "$::DIR_PATH/../../shared"
 
     # Set the target language for Verilog (suppresses PCIe IP core warnings)

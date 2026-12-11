@@ -59,16 +59,6 @@ set_property -dict { PACKAGE_PIN BD21 IOSTANDARD LVCMOS18 } [get_ports { uartFtd
 # FTDI UART Tx Data
 set_property -dict { PACKAGE_PIN BD20 IOSTANDARD LVCMOS18 } [get_ports { uartFtdiTx }]
 
-#############
-# I2C I/F's #
-#############
-
-# I2C SDA 3 Expander
-set_property -dict { PACKAGE_PIN AP19 IOSTANDARD LVCMOS18 } [get_ports { i2CSda }]
-
-# I2C SCL 3 Expander
-set_property -dict { PACKAGE_PIN AN19 IOSTANDARD LVCMOS18 } [get_ports { i2CScl }]
-
 ################
 # Misc Signals #
 ################

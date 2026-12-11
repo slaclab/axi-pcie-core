@@ -41,12 +41,12 @@ Relationship to ruckus and surf
 -------------------------------
 
 ``ruckus`` is the TCL build framework that drives Vivado project assembly.  The minimum
-version is v4.24.2, enforced in ``shared/ruckus.tcl`` via ``SubmoduleCheck``; downstream
+version is v4.33.1, enforced in ``shared/ruckus.tcl`` via ``SubmoduleCheck``; downstream
 projects are free to track a newer ruckus revision.  Each supported board ships a
 ``ruckus.tcl`` that a downstream project sources via ``loadRuckusTcl``, pulling in all
 board-specific RTL, IP, and constraints without any manual Vivado project setup.
 
-``surf`` is the SLAC FPGA RTL common library; the minimum version is v2.71.0 (same
+``surf`` is the SLAC FPGA RTL common library; the minimum version is v2.77.0 (same
 enforcement mechanism as ruckus).  It supplies the primitives that every file under
 ``shared/rtl/`` depends on: ``AxiLitePkg``, ``AxiStreamPkg``, ``AxiStreamDmaV2``,
 synchronisation primitives, and peripheral device drivers.  Both submodule version locks

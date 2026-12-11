@@ -16,9 +16,15 @@ Add ``axi-pcie-core`` at the conventional path used by SLAC firmware projects:
    git submodule add https://github.com/slaclab/axi-pcie-core firmware/submodules/axi-pcie-core
    git submodule update --init --recursive
 
-The ``git submodule update --init --recursive`` step also initialises the
-transitive submodules that ``axi-pcie-core`` depends on (``surf``,
-``ruckus``).
+``axi-pcie-core`` has no submodules of its own.  Add ``surf`` and ``ruckus``
+as sibling submodules of your project so that they resolve next to it (the
+conventional layout is ``firmware/submodules/{axi-pcie-core,surf,ruckus}``):
+
+.. code-block:: bash
+
+   git submodule add https://github.com/slaclab/surf   firmware/submodules/surf
+   git submodule add https://github.com/slaclab/ruckus firmware/submodules/ruckus
+   git submodule update --init --recursive
 
 Wire it into ruckus.tcl
 -----------------------
@@ -58,8 +64,8 @@ Submodule Version Locks
 :repo:`shared/ruckus.tcl` calls ``SubmoduleCheck`` to enforce minimum versions
 of the other SLAC firmware submodules:
 
-- ``surf >= 2.71.0``
-- ``ruckus >= 4.24.2``
+- ``surf >= 2.77.0``
+- ``ruckus >= 4.33.1``
 
 If your project's pinned submodule revisions do not satisfy these constraints,
 the build will exit with an error from ``SubmoduleCheck``.  To bypass the

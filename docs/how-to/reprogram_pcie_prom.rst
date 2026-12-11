@@ -24,7 +24,8 @@ Prerequisites
   skipped and a reboot is required instead.
 - Root access (``sudo``) when the rescan is enabled, because it writes to
   ``/sys/bus/pci``.
-- A directory of PROM images (``.mcs`` or ``.mcs.gz``) built for this card.
+- A directory of PROM images (``.mcs``/``.mcs.gz``, or ``.pdi``/``.pdi.gz`` for
+  the Versal ``PS`` type) built for this card.
 
 Install the Tool
 ----------------
@@ -66,6 +67,9 @@ from the ``BOOT_PROM_G`` register in ``AxiVersion`` (offset ``0x414``):
      - ``<Image>.mcs`` or ``<Image>.mcs.gz``
    * - ``SPIx8``
      - ``<Image>_primary.mcs[.gz]`` and ``<Image>_secondary.mcs[.gz]``
+   * - ``PS``
+     - ``<Image>.pdi`` or ``<Image>.pdi.gz`` (Versal OSPI, written through
+       ``AxiPcieCore.VersalPmc``)
 
 Each image appears once in the selection menu, with the ``_primary`` and
 ``_secondary`` suffixes stripped. Keep only one format (``.mcs`` or
@@ -99,7 +103,7 @@ The script then:
    ``ImageName``, asks ``Are you sure? (y/n)``. Any answer other than ``y``
    returns to the image list.
 5. Programs the PROM (both PROMs for ``SPIx8``) and calls
-   ``AxiVersion.FpgaReload()``.
+   ``AxiVersion.FpgaReload()`` (``VersalPmc.porReset()`` for ``PS``).
 6. Re-enumerates the card (see :ref:`rescan-sequence`) and prints the
    ``AxiVersion`` status of the newly loaded firmware.
 
@@ -128,7 +132,8 @@ Command-Line Options
      - Device node of the card's primary PCIe endpoint.
    * - ``--path``
      - none
-     - Directory containing the ``.mcs`` / ``.mcs.gz`` images.
+     - Directory containing the ``.mcs`` / ``.mcs.gz`` (or ``.pdi`` / ``.pdi.gz``)
+       images.
    * - ``--package``
      - none
      - Importable Python module that defines ``ImageDir``. Overrides
@@ -218,7 +223,7 @@ Troubleshooting
    * - ``This script must be run as root (sudo).``
      - The rescan is enabled and needs ``/sys/bus/pci`` access. Rerun with
        ``sudo`` or pass ``--rescan false`` and reboot afterwards.
-   * - ``Programming (.mcs, .mcs.gz) files NOT detected``
+   * - ``Programming (.mcs) files NOT detected in the --path arg directory!``
      - ``--path`` has no image files, or root cannot read them. Check with
        ``sudo ls -lath <path>``.
    * - ``No PROM type detected!!!``

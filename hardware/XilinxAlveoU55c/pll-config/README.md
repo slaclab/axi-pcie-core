@@ -145,7 +145,7 @@ reference manual requires around a full register download:
 ## Selecting an image
 
 Set the `SI5394_INIT_FILE_G` generic on `XilinxAlveoU55cCore` (or `XilinxVariumC1100Core`)
-to the `.mem` file name. Both `.mem` files are added to the Vivado project by
+to the `.mem` file name. All four `.mem` files are added to the Vivado project by
 `hardware/XilinxAlveoU55c/ruckus.tcl`, so no other build changes are needed. After the
 boot sequence completes, the same `Si5394I2c` AXI-Lite port gives software full paged
 read/write access to the device for diagnostics or runtime changes.

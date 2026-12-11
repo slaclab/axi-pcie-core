@@ -2,7 +2,7 @@ PyRogue API Reference
 =====================
 
 This page is a hand-written manual reference for all entries in the ``python/axipcie/``
-package: nine device classes and the module-level connection helpers. It covers what
+package: ten device classes and the module-level connection helpers. It covers what
 each class exposes to the PyRogue register tree and how to instantiate it.
 Surf-provided base classes (``pr.Device``, ``pr.Root``, ``surf.axi.AxiVersion``) are
 referenced by name only; their APIs are documented in the pyrogue and surf projects
@@ -28,6 +28,7 @@ directly; instead it assembles a tree of sub-devices at fixed offsets.
                      useBpi           = False,
                      useGpu           = False,
                      useSpi           = False,
+                     usePmc           = False,
                      transceiverClass = [None],
                      numDmaLanes      = 1,
                      boardType        = None,
@@ -51,11 +52,13 @@ directly; instead it assembles a tree of sub-devices at fixed offsets.
    * - ``AxiStreamMonAxiL`` (DmaIbAxisMon)
      - ``0x60000``
      - Always
-     - DMA inbound (host to FPGA) stream monitor; ``numberLanes=numDmaLanes``
+     - Monitors the ``dmaIbMasters`` streams (FPGA application to host, into
+       the DMA engine); ``numberLanes=numDmaLanes``
    * - ``AxiStreamMonAxiL`` (DmaObAxisMon)
      - ``0x68000``
      - Always
-     - DMA outbound (FPGA to host) stream monitor; ``numberLanes=numDmaLanes``
+     - Monitors the ``dmaObMasters`` streams (host to FPGA application, out
+       of the DMA engine); ``numberLanes=numDmaLanes``
    * - ``xil.AxiPciePhy``
      - ``0x10000``
      - ``not sim``
@@ -77,6 +80,11 @@ directly; instead it assembles a tree of sub-devices at fixed offsets.
      - ``0x50000``
      - ``useSpi=True``
      - SPI PROM channel 1
+   * - ``VersalPmc``
+     - ``0x2_0000_0000`` (BAR2, mapped by the driver)
+     - ``usePmc=True``
+     - Versal PMC OSPI boot-flash programming (Alveo V80); added disabled and
+       enabled by ``updatePcieFpga`` when ``BOOT_PROM_G`` is ``PS``
    * - ``axi.AxiLiteMasterProxy`` (AxilBridge)
      - ``0x70000``
      - ``not extended``
@@ -198,7 +206,7 @@ transactions from a peer FPGA over a shared PCIe root complex.
      - RW
      - Per-lane transmit enable bitmask
    * - ``AxiWriteCache``
-     - ``0x0F8 [27:24]``
+     - ``0x0F8 [19:16]``
      - RW
      - AXI write-cache attribute (4 bits, drives ``AWCACHE``)
    * - ``CountReset`` (command)
@@ -252,7 +260,8 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``XIL_DEVICE_G``
      - ``0x40C``
      - RO
-     - FPGA family enum: 0=ULTRASCALE, 1=7SERIES
+     - FPGA family enum: 0=ULTRASCALE, 1=7SERIES, 2=ULTRASCALE_PLUS, 3=VERSAL,
+       0xFFFFFFFF=ERROR
    * - ``DMA_CLK_FREQ_C``
      - ``0x410``
      - RO
@@ -260,7 +269,7 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``BOOT_PROM_G``
      - ``0x414``
      - RO
-     - Boot PROM type enum: BPI / SPIx8 / SPIx4 / UNDEFINED
+     - Boot PROM type enum: BPI / SPIx8 / SPIx4 / PS / UNDEFINED
    * - ``DMA_AXIS_CONFIG_G_TDATA_BYTES_C``
      - ``0x418 [31:24]``
      - RO
@@ -380,7 +389,7 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
      - RO
      - Maximum DMA buffer count compiled into firmware
    * - ``AxiBusWidth``
-     - ``0x04 [31:16]``
+     - ``0x04 [23:16]``
      - RO
      - AXI data bus width in bytes
    * - ``WriteCount``
@@ -418,7 +427,9 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
    * - ``CountReset`` (command)
      - ``0x20``
      - WO
-     - Clear all status counters plus IB/OB stream monitors
+     - Clear the core's status counters (register 0x20 only).  The Python
+       helper ``countReset()`` calls this and also resets the
+       ``GpuIbAxisMon`` / ``GpuObAxisMon`` stream monitors.
    * - ``VersionNumber``
      - ``0x30 [7:0]``
      - RO
@@ -543,10 +554,33 @@ between the PCIe PHY and the QSFP cages.
 default is four reference clocks. Instances appear in boards that derive QSFP reference
 clocks from the system 156.25 MHz oscillator.
 
+VersalPmc
+---------
+
+``VersalPmc`` (subclasses ``pr.Device``; defined in :repo:`python/axipcie/_VersalPmc.py`)
+programs the Versal PMC OSPI boot flash of the Alveo V80 through BAR2.
+``AxiPcieCore`` adds it at rogue offset ``0x2_0000_0000`` when ``usePmc=True``; the
+driver maps BAR2 there so the Versal physical addresses inside the class resolve
+1:1. It is added disabled so a card without that aperture is never polled.
+
+.. code-block:: python
+
+    class VersalPmc(pr.Device):
+        def __init__(self, **kwargs):
+
+It exposes the OSPI controller registers (``OSPI_CONFIG``, ``OSPI_RD_INSTR``,
+``OSPI_WR_INSTR``, ``OSPI_DEV_SIZE``, ``OSPI_WR_COMPLETION``, ``OSPI_WR_PROT``, the
+``FLASH_CMD_CTRL`` bit fields, ``OSPI_CMD_ADDR`` and ``OSPI_RD_DATA_LOWER`` /
+``OSPI_RD_DATA_UPPER``), the CRP and reset registers (``CRP_WPROT``,
+``CRP_OSPI_REF_CTRL``, ``RST_OSPI``, ``CRP_RST_PS``, ``OSPI_AXI_SEL``) and two
+commands: ``LoadMcsFile`` programs a ``.pdi`` image through the DAC window and
+``PorReset`` reboots the Versal afterwards. ``updatePcieFpga`` drives both when
+``BOOT_PROM_G`` is ``PS``.
+
 Module Helpers
 --------------
 
-The :repo:`python/axipcie/__init__.py` package re-exports all nine device classes via
+The :repo:`python/axipcie/__init__.py` package re-exports all ten device classes via
 wildcard imports (``from axipcie._AxiPcieCore import *``, etc.). Two module-level
 helper functions defined in ``_AxiPcieDma`` are the primary user-facing entry points
 for opening hardware or simulation connections:

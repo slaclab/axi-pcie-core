@@ -186,6 +186,15 @@ architecture mapping of XilinxAlveoV80PciePhyWrapper is
          mAxi_ruser         : in    std_logic_vector (127 downto 0);
          mAxi_wid           : out   std_logic_vector (15 downto 0);
          mAxi_wuser         : out   std_logic_vector (127 downto 0);
+         -- sAxiLpd_awaddr/sAxiLpd_araddr are 64 bits wide on the block design,
+         -- although XilinxAlveoV80PcieBlockDesign.tcl creates sAxiLpd with
+         -- CONFIG.ADDR_WIDTH {32}. ADDR_WIDTH only sizes the sAxiLpd address
+         -- space (4G). The pin width is propagated from the connected pin,
+         -- axi_noc_0/S01_AXI, which has a 64-bit address.
+         -- The width that gets built is the AWADDR/ARADDR "left"/"right" entry
+         -- in interface_ports.sAxiLpd.port_maps of
+         -- XilinxAlveoV80PcieBlockDesign.bd (the file ruckus.tcl loads).
+         -- Check that entry, not CONFIG.ADDR_WIDTH, before changing this width.
          sAxiLpd_awaddr     : in    std_logic_vector (63 downto 0);
          sAxiLpd_awregion   : in    std_logic_vector (3 downto 0);
          sAxiLpd_awlen      : in    std_logic_vector (7 downto 0);
@@ -331,6 +340,8 @@ begin
          pciRstN            => pciRstN,
          -- PL CPM5 manager port (axi_noc_0/S01_AXI -> cips/NOC_PMC_AXI_0 -> CPM5 registers)
          -- AXI-Lite master mapped onto the AXI4 slave (single-beat 32-bit).
+         -- The block design address pins are 64 bits (see the component
+         -- declaration), so awaddr/araddr(63 downto 32) are tied to zero.
          sAxiLpd_awaddr(31 downto 0)  => msiWriteMaster.awaddr(31 downto 0),
          sAxiLpd_awaddr(63 downto 32) => (others => '0'),
          sAxiLpd_awregion             => (others => '0'),

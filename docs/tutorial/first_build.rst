@@ -174,9 +174,14 @@ The Makefile inherits standard ruckus targets:
 .. code-block:: bash
 
    make gui      # open the Vivado project in the GUI for debugging
-   make bit      # build only the .bit file
-   make prom     # build the .bit + .mcs PROM image (same as default)
+   make bit      # same batch build as the default target
+   make prom     # same batch build (bit, mcs, prom and pdi are aliases)
+   make syn      # synthesis only
+   make dcp      # synthesis plus a post-synthesis checkpoint
    make clean    # remove the build/ tree
+
+Which images the batch build writes is controlled by the ``GEN_*_IMAGE``
+variables described under `Build Artefacts`_, not by the make target.
 
 Build Artefacts
 ---------------

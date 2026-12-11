@@ -9,13 +9,14 @@ interfaces to the application.
 Inbound and Outbound FIFOs
 --------------------------
 
-**Inbound (IB)** refers to data flowing from the host into the FPGA
-application.  **Outbound (OB)** refers to data flowing from the FPGA
-application back to the host.
+**Inbound (IB)** refers to data flowing from the FPGA application into the
+PCIe core (``dmaIbMasters``), which the DMA engine writes to the host.
+**Outbound (OB)** refers to data flowing out of the PCIe core to the FPGA
+application (``dmaObMasters``), which the DMA engine read from the host.
 
 ``AxiPcieDma`` instantiates one ``AxiStreamDmaV2`` lane for each DMA channel.
-Each lane contains a dedicated IB FIFO (host → FPGA application) and a
-dedicated OB FIFO (FPGA application → host).  The number of lanes is set by
+Each lane contains a dedicated IB FIFO (FPGA application → host) and a
+dedicated OB FIFO (host → FPGA application).  The number of lanes is set by
 the ``DMA_SIZE_G`` generic (maximum 8), which is bounded by the
 ``AxiPcieCrossbar`` slave-port budget: the crossbar provides 10 AXI4 slave
 ports: one descriptor port, up to eight DMA lane ports, and one user
@@ -72,8 +73,8 @@ the host depends on the PCIe PHY family:
   ``Deassert_INTA``, so the FSM waits for that ack before returning to idle.
   For MSI or MSI-X there is no deassert message and no second ack, so the FSM
   returns to idle directly.  The FSM selects the handshake at run time from
-  its ``msiEnable`` / ``msixEnable`` inputs, which the U55C, C1100, and
-  XUP-VV8 wrappers drive from the PHY's ``msi_enable`` status output.
+  its ``msiEnable`` / ``msixEnable`` inputs, which the KCU116, U55C, C1100,
+  and XUP-VV8 wrappers drive from the PHY's ``msi_enable`` status output.
   Wrappers that leave these inputs unconnected always use the INTx handshake.
 - **UltraScale boards** (KCU1500, KCU105, PC821, AlphaData KU3,
   PgpCard G4): ``dmaIrq`` drives the PHY's ``intx_msi_request`` input
@@ -95,8 +96,8 @@ recycles completed descriptors, and wakes the userspace readers (for example
 End-to-End Data-Flow Diagram
 ----------------------------
 
-The diagram below traces both the IB path (host → FPGA application) and the
-OB path (FPGA application → host), including the descriptor and IRQ paths:
+The diagram below traces both the IB path (FPGA application → host) and the
+OB path (host → FPGA application), including the descriptor and IRQ paths:
 
 .. code-block:: text
 
@@ -106,27 +107,30 @@ OB path (FPGA application → host), including the descriptor and IRQ paths:
       |
       v
     PCIe PHY (per-board .dcp wrapper, 250 MHz recovered clock)
-      |
-      |  AXI4 (256-bit data, 64-bit addr, ID_BITS=4)
-      |
-      v
-    AxiPcieCrossbar  (DMA_SIZE_G + 2 slaves -> 1 master -> PCIe PHY)
-      |
-      +---> AxiPcieReg  (register path -> BAR0 AXI-Lite slaves)
-      |
-      +---> AxiPcieDma  (AxiStreamDmaV2 engine, DMA_SIZE_G lanes)
+      |                                      ^
+      |  BAR0 AXI4 master                    |  DMA AXI4 slave
+      |  (regReadMaster/regWriteMaster)      |  (dmaReadMaster/dmaWriteMaster)
+      v                                      |
+    AxiPcieReg                           AxiPcieDma
+    (AXI4 to AXI-Lite bridge and BAR0      |
+     crossbar: DMA control, PHY,           +--- AxiPcieCrossbar (DMA_SIZE_G + 2 slaves -> 1 master)
+     AxiVersion, SysMon, PROM, I2C,        |      slot 0 = descriptor read / PIP write
+     GPU, application)                     |      slots 1..DMA_SIZE_G = DMA lanes
+                                           |      slot DMA_SIZE_G+1 = user AXI4 port
+                                           |
+                                           +--- AxiStreamDmaV2 engine, DMA_SIZE_G lanes
                |
-               |  IB path (host -> FPGA application)
-               +--- IB FIFO 0 --> appAxisMasters[0]  -> application lane 0
-               +--- IB FIFO 1 --> appAxisMasters[1]  -> application lane 1
+               |  IB path (FPGA application -> host)
+               +--- IB FIFO 0 <-- dmaIbMasters[0]  <- application lane 0
+               +--- IB FIFO 1 <-- dmaIbMasters[1]  <- application lane 1
                +--- ...
-               +--- IB FIFO N --> appAxisMasters[N]  -> application lane N
+               +--- IB FIFO N <-- dmaIbMasters[N]  <- application lane N
                |
-               |  OB path (FPGA application -> host)
-               +--- OB FIFO 0 <-- appAxisSlaves[0]   <- application lane 0
-               +--- OB FIFO 1 <-- appAxisSlaves[1]   <- application lane 1
+               |  OB path (host -> FPGA application)
+               +--- OB FIFO 0 --> dmaObMasters[0]  -> application lane 0
+               +--- OB FIFO 1 --> dmaObMasters[1]  -> application lane 1
                +--- ...
-               +--- OB FIFO N <-- appAxisSlaves[N]   <- application lane N
+               +--- OB FIFO N --> dmaObMasters[N]  -> application lane N
                |
                |  Descriptor path (one AXI4 slave port on AxiPcieCrossbar)
                +--- descriptor read/write <-> host descriptor ring (<=40-bit addr)

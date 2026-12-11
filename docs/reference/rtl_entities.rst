@@ -589,7 +589,8 @@ Ports
    * - ``axiReady``
      - out
      - ``sl``
-     - PIP transmit-path ready status.
+     - Receive-path depacketizer ``initDone`` (lane 0); used by the simulation
+       testbench to know when the PIP receive side is ready.
    * - ``sAxiWriteMaster``
      - in
      - ``AxiWriteMasterType``
@@ -787,8 +788,8 @@ After the first ack, the request stays asserted until ``dmaIrq`` clears or
    them unconnected always runs the INTx handshake, so its PCIe IP must be
    configured INTx-only.  If MSI is enabled in the IP, connect the PHY's
    ``msi_enable`` (and MSI-X enable, if used) status output to these inputs,
-   as the ``XilinxAlveoU55c``, ``XilinxVariumC1100``, and ``BittWareXupVv8``
-   wrappers do.
+   as the ``XilinxKcu116``, ``XilinxAlveoU55c``, ``XilinxVariumC1100``, and
+   ``BittWareXupVv8`` wrappers do.
 
 Generics
 ~~~~~~~~

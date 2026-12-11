@@ -177,15 +177,18 @@ Every board must supply its own ``AxiPciePkg.vhd`` in
        -- PCIe PHY AXI Configuration
        constant AXI_PCIE_CONFIG_C : AxiConfigType := (
           ADDR_WIDTH_C => 64,              -- 64-bit address interface
-          DATA_BYTES_C => 32,              -- 256-bit data bus (PCIe Gen3x8/Gen4x8)
+          DATA_BYTES_C => 32,              -- 256-bit data bus (must match the PCIe IP AXI width)
           ID_BITS_C    => 4,               -- up to 16 DMA IDs
           LEN_BITS_C   => 8);              -- 8-bit AWLEN/ARLEN interface
 
     end package AxiPciePkg;
 
-``DATA_BYTES_C`` encodes the PCIe data-bus width in bytes: 16 for 128-bit
-(Gen3x4), 32 for 256-bit (Gen3x8 or Gen4x8), 64 for 512-bit (Gen3x16 or
-Gen4x16).  All other fields are fixed across all supported boards.
+``DATA_BYTES_C`` is the AXI data-bus width of the PCIe IP in bytes and must
+match the width configured in the ``.xci``: 32 for the boards whose PHY is
+built with a 256-bit AXI interface (KCU105, KCU116, KCU1500, PC821, KU3,
+PgpCardG4) and 64 for those built with a 512-bit interface (U50, U200, U250,
+U280, U55c/C1100, VCU128, XUP-VV8, V80).  All other fields are fixed across
+all supported boards.
 
 Reference: :repo:`hardware/XilinxKcu1500/rtl/AxiPciePkg.vhd`.
 

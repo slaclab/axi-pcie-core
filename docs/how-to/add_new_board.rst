@@ -194,11 +194,15 @@ Step 4: Provision the PCIe IP ``.xci``
 
 Generate the PCIe endpoint IP from the Vivado IP catalog:
 
-* For **PCIe Gen3** targets (``xilinx.com:ip:axi_pcie3:3.0``): run the IP
+* For **UltraScale** devices (``xilinx.com:ip:axi_pcie3:3.0``): run the IP
   customisation wizard, configure lane count, reference-clock frequency, and
   AXI data width, then export the ``.xci``.
-* For **PCIe Gen4 / XDMA** targets (``xilinx.com:ip:xdma:4.1``): same
-  procedure using the XDMA catalog entry.
+* For **UltraScale+** devices, any PCIe generation (``xilinx.com:ip:xdma:4.1``
+  in AXI Bridge mode): same procedure using the XDMA catalog entry.  Every
+  UltraScale+ board in the tree uses this IP, including the Gen3
+  U200/U250/U280/U50/VCU128/KCU116.
+* For **Versal** devices the PCIe endpoint comes from the CPM block design;
+  see ``hardware/XilinxAlveoV80/bd/``.
 
 Once the IP is customised, the preferred delivery method is to **pre-compile it
 to a ``.dcp`` checkpoint** (see :doc:`/explanation/architecture` for rationale).

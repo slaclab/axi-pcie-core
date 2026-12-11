@@ -40,8 +40,9 @@ jobs:
 
       - name: Python Syntax Check
         run: |
-          python -m compileall -f python/ scripts/ tests/
-          flake8 --count python/ scripts/ tests/
+          python -m compileall -f python/ tests/
+          python -m py_compile scripts/updatePcieFpga
+          flake8 --count python/ tests/ scripts/updatePcieFpga
 
 # ----------------------------------------------------------------------------
 

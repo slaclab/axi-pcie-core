@@ -22,7 +22,6 @@ import argparse
 import rogue.hardware.axi
 
 import importlib
-import subprocess
 
 from collections import OrderedDict as odict
 import pyrogue as pr
@@ -345,7 +344,7 @@ if __name__ == "__main__":
 
             if not imgLst:
                 print(f"\nProgramming (.{promExt}) files NOT detected in the --path arg directory!")
-                print(f"Please double check the path for necessary programming files")
+                print("Please double check the path for necessary programming files")
                 if args.rescan:
                     print("\nNote: Running as root (sudo) may cause permission issues.")
                     print(f"      Verify root has read access: sudo ls -lath {args.path}\n")

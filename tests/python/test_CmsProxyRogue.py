@@ -13,8 +13,9 @@
 #   cage with no module, a request that times out while it waits in the queue,
 #   a register access that fails inside the worker, a burst of requests queued
 #   behind a cage with no module), each followed by a normal module read.
-#   Then the low speed I/O writes: QSFP_RESET_L (a posted write) and a write
-#   whose block shadow holds read only bits.
+#   Then the low speed I/O writes: QSFP_RESET_L (a posted write), a write
+#   whose block shadow holds read only bits, and QSFP_LPMODE writes whose block
+#   shadow holds QSFP_RESET_L=0.
 # - Stimulus: Real Rogue transactions through the PyRogue CmsSubsystem against
 #   a simulated CMS register window (CONTROL_REG, HOST_MSG_ERROR_REG, MAILBOX)
 #   that answers the module I2C byte read and low speed I/O requests. By default
@@ -25,7 +26,7 @@
 #   were queued behind a failed module are not sent either, and a request made
 #   after the failure still is. QSFP_RESET_L sends CMS_OP_WRITE_MODULE_LOW_SPEED_IO
 #   with QSFP_LPMODE cleared; a low speed I/O write sends only the host driven
-#   bits.
+#   bits; a QSFP_LPMODE write never sends QSFP_RESET_L=0.
 # - Timing: Synchronous memory transactions with a bounded Rogue timeout, so a
 #   dead worker shows up as a timeout instead of a hang.
 
@@ -258,3 +259,17 @@ def test_low_speed_io_write_sends_only_host_driven_bits(cms_root):
     lsio.QSFP_LPMODE.set(1)
 
     assert memory.lsioWrites == [(1, 0x3)]
+
+
+def test_qsfp_lpmode_write_does_not_reset_module(cms_root):
+    root, memory = cms_root
+
+    # After the QSFP_RESET_L command the block shadow holds QSFP_RESET_L=0
+    lsio = root.Cms.QsfpLowSpeedIo[0]
+    lsio.QSFP_RESET_L()
+    lsio.QSFP_LPMODE.set(1)
+    assert memory.lsioWrites == [(0, 0x0), (0, 0x3)]
+
+    # Same for a block that was never read
+    root.Cms.QsfpLowSpeedIo[1].QSFP_LPMODE.set(0)
+    assert memory.lsioWrites[-1] == (1, 0x1)

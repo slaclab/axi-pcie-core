@@ -18,10 +18,11 @@ import queue
 
 # https://docs.amd.com/r/en-US/pg348-cms-subsystem/Using-the-Mailbox
 class _Mailbox(pr.Device):
-    def __init__(self, pollPeriod=0.0, **kwargs):
+    def __init__(self, pollPeriod=0.0, moduleType=None, **kwargs):
         super().__init__(**kwargs)
 
         self._pollPeriod = pollPeriod
+        self._moduleType = moduleType
 
         # Per cage: time of the last CMS_HOST_MSG_QSFP_FAIL
         self._qsfpFailTime = {}
@@ -188,10 +189,16 @@ class _Mailbox(pr.Device):
         elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
             if isWrite: # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
                 # Only BIT1 (QSFP_LPMODE/DSFP_LPW) and BIT0 (QSFP_RESET_L/DSFP_RST) are host driven.
-                # The other bits are module outputs that come from the block shadow, so do not send them
+                # The other bits are read only status that comes from the block shadow, so do not send them
+                data &= 0x3
+                # Writing QSFP_RESET_L=0 triggers a module reset, and a variable write takes that bit
+                # from the block shadow (0 after the QSFP_RESET_L command, before the first read, or
+                # after a wrong read). Only the QSFP_RESET_L command, a posted write, may send 0
+                if (self._moduleType == 'QSFP') and (transaction.type() == rogue.interfaces.memory.Write):
+                    data |= 0x1
                 self.MAILBOX.set(index=0, value=0x0E000000, write=True)
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
-                self.MAILBOX.set(index=2, value=data & 0x3, write=True)
+                self.MAILBOX.set(index=2, value=data,       write=True)
             else: # CMS_OP_READ_MODULE_LOW_SPEED_IO
                 self.MAILBOX.set(index=0, value=0x0D000000, write=True)
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
@@ -272,7 +279,8 @@ class _Mailbox(pr.Device):
             # cage's I/O, or zero) and no error in HOST_MSG_ERROR_REG: on a Varium C1100 about
             # 2-6% of reads, at any time after start, with the same wrong word repeated for up
             # to ~0.5 s. Re-requesting does not help much, so the read back is not trusted for
-            # anything written back to the module (see CmsLowSpeedIo._qsfpReset and issue #329)
+            # anything written back to the module (see CMS_OP_WRITE_MODULE_LOW_SPEED_IO above,
+            # CmsLowSpeedIo._qsfpReset and issue #329)
             data = self.MAILBOX.get(index=(0x8//4), read=True)
         ###########################################################
         elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
@@ -1930,6 +1938,7 @@ class CmsSubsystem(pr.Device):
             offset  = 0x0000,
             hidden  = True,
             pollPeriod = pollPeriod,
+            moduleType = moduleType,
         ))
         self.proxy = _ProxySlave(self.Mailbox)
 

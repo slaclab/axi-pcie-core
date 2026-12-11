@@ -78,6 +78,12 @@ See :doc:`/explanation/architecture` for the BAR0 crossbar diagram.
        address ``0x70000 + X``.  The BAR0 transaction stalls until the I2C
        transfer completes, so ``AxiPcieRegReadOrder`` (ahead of the BAR0
        crossbar) holds later reads to any slot until earlier writes finish.
+
+       On XilinxAlveoU55c and XilinxVariumC1100 (``pcie-4x8``) the proxy
+       drives a board-level crossbar (``XBAR_I2C_CONFIG_C``) with two proxy
+       address windows: ``0x70000`` (16 KB) for the ``surf.Si5394I2c`` PLL
+       and ``0x8000_0000`` (256 KB) for the CMS subsystem
+       (``CmsBlockDesignWrapper``).
    * - 11 (``APP1_INDEX_C``)
      - ``0x100000``
      - App region 1

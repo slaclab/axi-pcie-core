@@ -286,7 +286,7 @@ The board-level ``ruckus.tcl`` is the entry point that downstream project
 ``ruckus.tcl`` files source via ``loadRuckusTcl``.  It must:
 
 1. Source the shared ruckus library, which enforces submodule version locks
-   (ruckus ≥ 4.24.2, surf ≥ 2.71.0) and loads all of ``shared/rtl/`` and
+   (ruckus ≥ 4.33.1, surf ≥ 2.77.0) and loads all of ``shared/rtl/`` and
    ``shared/ip/`` into the ``axi_pcie_core`` VHDL library.
 2. Validate the Vivado part number for the target device.
 3. Load board-specific RTL sources and constraints.
@@ -297,7 +297,7 @@ The board-level ``ruckus.tcl`` is the entry point that downstream project
     # Load RUCKUS environment and library
     source $::env(RUCKUS_PROC_TCL)
 
-    # Load shared source code (enforces ruckus >= 4.24.2, surf >= 2.71.0)
+    # Load shared source code (enforces ruckus >= 4.33.1, surf >= 2.77.0)
     loadRuckusTcl "$::DIR_PATH/../../shared"
 
     # Set the target language for Verilog (suppresses PCIe IP core warnings)

@@ -47,16 +47,16 @@ The build system chains from the downstream project inward through four levels:
 1. The downstream project's top-level ``ruckus.tcl`` sources
    ``hardware/<BoardName>/ruckus.tcl`` via ``loadRuckusTcl``.
 2. The board ``ruckus.tcl`` sources ``shared/ruckus.tcl`` as its first action.
-3. ``shared/ruckus.tcl`` calls ``SubmoduleCheck`` to enforce ruckus ≥ v4.24.2 and
-   surf ≥ v2.71.0, verifies Vivado version ≥ 2020.1, then loads all of ``shared/rtl/``
+3. ``shared/ruckus.tcl`` calls ``SubmoduleCheck`` to enforce ruckus ≥ v4.33.1 and
+   surf ≥ v2.77.0, verifies Vivado version ≥ 2020.1, then loads all of ``shared/rtl/``
    and ``shared/ip/`` into the ``axi_pcie_core`` VHDL library.
 4. The board ``ruckus.tcl`` loads its own ``rtl/`` sources, the PCIe PHY ``.dcp``,
    the ``.xdc`` constraints, and (conditionally) the ``ddr/`` or ``hbm/`` subtree
    depending on the board's optional memory configuration.
 
 Some boards impose additional constraints.  ``XilinxAlveoU55c``, for example, requires
-Vivado 2024.2 and sources a block-design subtree (``bd/``) before loading the shared
-library.  These variations are handled inside each board's own ``ruckus.tcl``; the
+Vivado 2024.2 and sources a block-design subtree (``bd/``) immediately after loading
+the shared library.  These variations are handled inside each board's own ``ruckus.tcl``; the
 downstream project's entry point remains unchanged.
 
 Adding a New Board (overview)

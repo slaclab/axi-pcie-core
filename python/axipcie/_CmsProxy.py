@@ -18,10 +18,14 @@ import queue
 
 # https://docs.amd.com/r/en-US/pg348-cms-subsystem/Using-the-Mailbox
 class _Mailbox(pr.Device):
-    def __init__(self, pollPeriod=0.0, **kwargs):
+    def __init__(self, pollPeriod=0.0, moduleType=None, **kwargs):
         super().__init__(**kwargs)
 
         self._pollPeriod = pollPeriod
+        self._moduleType = moduleType
+
+        # Per cage: time of the last CMS_HOST_MSG_QSFP_FAIL
+        self._qsfpFailTime = {}
 
         self._queue = queue.Queue()
         self._pollThread = threading.Thread(target=self._pollWorker)
@@ -56,6 +60,9 @@ class _Mailbox(pr.Device):
         ))
 
 
+        # The CMS firmware clears this bit when the response is in the mailbox, so
+        # a read back right after the request write can race it. Step 4 of the
+        # handshake polls the bit instead
         self.add(pr.RemoteVariable(
             name      = 'CONTROL_REG[5]',
             mode      = 'RW',
@@ -63,6 +70,7 @@ class _Mailbox(pr.Device):
             groups    = groups,
             bitSize   = 1,
             bitOffset = 5,
+            verify    = False,
         ))
 
         self.add(pr.RemoteVariable(
@@ -101,147 +109,192 @@ class _Mailbox(pr.Device):
         ))
 
     def proxyTransaction(self, transaction):
-        self._queue.put(transaction)
+        # The queue time tells _proxyTransaction() which requests were already
+        # waiting when a module stopped answering
+        self._queue.put((time.monotonic(), transaction))
 
     def _pollWorker(self):
         while True:
-            transaction = self._queue.get()
-            if transaction is None:
+            item = self._queue.get()
+            if item is None:
                 return
+            queued, transaction = item
             with self._memLock, transaction.lock():
-
-                if transaction.type() == rogue.interfaces.memory.Write:
-                    dataBa = bytearray(4)
-                    transaction.getData(dataBa, 0)
-                    data = int.from_bytes(dataBa, 'little', signed=False)
-
-                #######################################################################################
-                # 1. The host checks the availability of the mailbox by confirming CONTROL_REG[5] is 0.
-                #######################################################################################
-
-                poll_start = time.time()
-                timed_out = False
-                while self.CONTROL_REG[5].get(read=True) != 0:
-                    if time.time() - poll_start > 5.0:
-                        transaction.error('Timed out waiting for mailbox availability (CONTROL_REG[5] stuck at 1)')
-                        timed_out = True
-                        break
-                    time.sleep(self._pollPeriod)
-                if timed_out:
+                # The caller already timed out on this one while it sat in the queue.
+                # Do not spend a mailbox request on a result nobody will read
+                if transaction.expired():
                     continue
+                try:
+                    self._proxyTransaction(transaction, queued)
+                except Exception as e:
+                    # Fail only this transaction. An exception leaving this block
+                    # would end the worker and time out every later mailbox access
+                    transaction.error(f'CMS mailbox transaction failed: {type(e).__name__}: {e}')
 
-                ######################################################
-                # 2. The host writes a request message to the mailbox.
-                ######################################################
+    def _proxyTransaction(self, transaction, queued):
 
-                opcode  = (transaction.address() >>24)&0x7F # BIT30:BIT24
-                cageSel = (transaction.address() >>20)&0xF  # BIT23:BIT20
-                pageSel = (transaction.address() >>12)&0xFF # BIT19:BIT12
-                wordSel = (transaction.address() >>2)&0x3FF # BIT11:BIT2
+        opcode  = (transaction.address() >>24)&0x7F # BIT30:BIT24
+        cageSel = (transaction.address() >>20)&0xF  # BIT23:BIT20
+        pageSel = (transaction.address() >>12)&0xFF # BIT19:BIT12
+        wordSel = (transaction.address() >>2)&0x3FF # BIT11:BIT2
 
-                CMS_OP_CARD_INFO_REQ = 0x04
-                CMS_OP_READ_MODULE_LOW_SPEED_IO = 0x0D
-                CMS_OP_BYTE_READ_MODULE_I2C = 0x0F
+        CMS_OP_CARD_INFO_REQ = 0x04
+        CMS_OP_READ_MODULE_LOW_SPEED_IO = 0x0D
+        CMS_OP_BYTE_READ_MODULE_I2C = 0x0F
 
-                ###########################################################
-                if opcode == CMS_OP_CARD_INFO_REQ:
-                    if transaction.type() == rogue.interfaces.memory.Write:
-                        transaction.error('CMS_OP_CARD_INFO_REQ are read only registers')
-                        continue
-                    self.MAILBOX.set(index=0, value=0x04000000, write=True)
-                ###########################################################
-                elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
-                    if transaction.type() == rogue.interfaces.memory.Write: # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
-                        self.MAILBOX.set(index=0, value=0x0E000000, write=True)
-                        self.MAILBOX.set(index=1, value=cageSel,    write=True)
-                        self.MAILBOX.set(index=2, value=data,       write=True)
-                    else: # CMS_OP_READ_MODULE_LOW_SPEED_IO
-                        self.MAILBOX.set(index=0, value=0x0D000000, write=True)
-                        self.MAILBOX.set(index=1, value=cageSel,    write=True)
-                ###########################################################
-                elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
-                    if transaction.type() == rogue.interfaces.memory.Write: # CMS_OP_WRITE_READ_MODULE_I2C
-                        self.MAILBOX.set(index=0, value=0x10000000, write=True)
-                        self.MAILBOX.set(index=1, value=cageSel,    write=True)
-                        self.MAILBOX.set(index=2, value=pageSel,    write=True)
-                        self.MAILBOX.set(index=3, value=0,          write=True)
-                        self.MAILBOX.set(index=4, value=wordSel,    write=True)
-                        self.MAILBOX.set(index=5, value=data,       write=True)
-                    else: # CMS_OP_BYTE_READ_MODULE_I2C
-                        self.MAILBOX.set(index=0, value=0x0F000000, write=True)
-                        self.MAILBOX.set(index=1, value=cageSel,    write=True)
-                        self.MAILBOX.set(index=2, value=pageSel,    write=True)
-                        self.MAILBOX.set(index=3, value=0,          write=True)
-                        self.MAILBOX.set(index=4, value=wordSel,    write=True)
-                ###########################################################
-                else:
-                    transaction.error('Unknown operation')
-                    continue
-                ###########################################################
+        CMS_HOST_MSG_QSFP_FAIL = 0x0A
 
-                # print(f'CONTROL_REG[5] {self.CONTROL_REG[5].get(read=True):x}')
-                # print(f'Address {transaction.address():x}')
-                # print(f'opcode {opcode:x}')
-                # print(f'cageSel {cageSel:x}')
-                # print(f'pageSel {pageSel:x}')
-                # print(f'wordSel {wordSel:x}')
+        # A cage whose module does not answer takes ~175 ms per request before the CMS
+        # reports CMS_HOST_MSG_QSFP_FAIL. Requests for that cage that were already queued
+        # behind the failed one are failed here, so they do not hold up the other cage.
+        # Requests made after the failure go to the module as usual
+        if (opcode == CMS_OP_BYTE_READ_MODULE_I2C) and (queued < self._qsfpFailTime.get(cageSel, 0.0)):
+            transaction.error(f'CMS cage {cageSel} module did not answer an earlier request (CMS_HOST_MSG_QSFP_FAIL)')
+            return
 
-                ######################################################################################################
-                # 3. The host sets CONTROL_REG[5] to 1 to indicate a new request message is available to CMS firmware.
-                ######################################################################################################
+        # RemoteVariable.post() issues rim.Post, which is a write as far as the CMS is concerned
+        isWrite = transaction.type() in (rogue.interfaces.memory.Write, rogue.interfaces.memory.Post)
 
-                self.CONTROL_REG[5].set(value=0x1, write=True)
+        if isWrite:
+            dataBa = bytearray(4)
+            transaction.getData(dataBa, 0)
+            data = int.from_bytes(dataBa, 'little', signed=False)
 
-                #######################################################################################################################
-                # 4. The host polls CONTROL_REG[5] until CMS firmware sets to 0, indicating the CMS response message is in the mailbox.
-                #######################################################################################################################
+        #######################################################################################
+        # 1. The host checks the availability of the mailbox by confirming CONTROL_REG[5] is 0.
+        #######################################################################################
 
-                poll_start = time.time()
-                timed_out = False
-                while self.CONTROL_REG[5].get(read=True) != 0:
-                    if time.time() - poll_start > 5.0:
-                        transaction.error('Timed out waiting for CMS firmware response (CONTROL_REG[5] stuck at 1)')
-                        timed_out = True
-                        break
-                    time.sleep(self._pollPeriod)
-                if timed_out:
-                    continue
+        poll_start = time.time()
+        timed_out = False
+        while self.CONTROL_REG[5].get(read=True) != 0:
+            if time.time() - poll_start > 5.0:
+                transaction.error('Timed out waiting for mailbox availability (CONTROL_REG[5] stuck at 1)')
+                timed_out = True
+                break
+            time.sleep(self._pollPeriod)
+        if timed_out:
+            return
 
-                ################################################################################
-                # 5. The host reads HOST_MSG_ERROR_REG to confirm no message errors are present.
-                ################################################################################
+        ######################################################
+        # 2. The host writes a request message to the mailbox.
+        ######################################################
 
-                resp = self.HOST_MSG_ERR_REG.get(read=True)
-                if resp != 0:
-                    transaction.error(f'AXIL tranaction failed with RESP: {resp}')
-                    continue
+        ###########################################################
+        if opcode == CMS_OP_CARD_INFO_REQ:
+            if isWrite:
+                transaction.error('CMS_OP_CARD_INFO_REQ are read only registers')
+                return
+            self.MAILBOX.set(index=0, value=0x04000000, write=True)
+        ###########################################################
+        elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
+            if isWrite: # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
+                # Only BIT1 (QSFP_LPMODE/DSFP_LPW) and BIT0 (QSFP_RESET_L/DSFP_RST) are host driven.
+                # The other bits are read only status that comes from the block shadow, so do not send them
+                data &= 0x3
+                # Writing QSFP_RESET_L=0 triggers a module reset, and a variable write takes that bit
+                # from the block shadow (0 after the QSFP_RESET_L command, before the first read, or
+                # after a wrong read). Only the QSFP_RESET_L command, a posted write, may send 0
+                if (self._moduleType == 'QSFP') and (transaction.type() == rogue.interfaces.memory.Write):
+                    data |= 0x1
+                self.MAILBOX.set(index=0, value=0x0E000000, write=True)
+                self.MAILBOX.set(index=1, value=cageSel,    write=True)
+                self.MAILBOX.set(index=2, value=data,       write=True)
+            else: # CMS_OP_READ_MODULE_LOW_SPEED_IO
+                self.MAILBOX.set(index=0, value=0x0D000000, write=True)
+                self.MAILBOX.set(index=1, value=cageSel,    write=True)
+        ###########################################################
+        elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
+            if isWrite: # CMS_OP_WRITE_READ_MODULE_I2C
+                self.MAILBOX.set(index=0, value=0x10000000, write=True)
+                self.MAILBOX.set(index=1, value=cageSel,    write=True)
+                self.MAILBOX.set(index=2, value=pageSel,    write=True)
+                self.MAILBOX.set(index=3, value=0,          write=True)
+                self.MAILBOX.set(index=4, value=wordSel,    write=True)
+                self.MAILBOX.set(index=5, value=data,       write=True)
+            else: # CMS_OP_BYTE_READ_MODULE_I2C
+                self.MAILBOX.set(index=0, value=0x0F000000, write=True)
+                self.MAILBOX.set(index=1, value=cageSel,    write=True)
+                self.MAILBOX.set(index=2, value=pageSel,    write=True)
+                self.MAILBOX.set(index=3, value=0,          write=True)
+                self.MAILBOX.set(index=4, value=wordSel,    write=True)
+        ###########################################################
+        else:
+            transaction.error('Unknown operation')
+            return
+        ###########################################################
 
-                #####################################################################################
-                # 6. If no errors are reported, the host reads the response message from the mailbox.
-                #####################################################################################
+        # print(f'CONTROL_REG[5] {self.CONTROL_REG[5].get(read=True):x}')
+        # print(f'Address {transaction.address():x}')
+        # print(f'opcode {opcode:x}')
+        # print(f'cageSel {cageSel:x}')
+        # print(f'pageSel {pageSel:x}')
+        # print(f'wordSel {wordSel:x}')
 
-                ###########################################################
-                if transaction.type() == rogue.interfaces.memory.Write:
-                    transaction.done()
-                ###########################################################
-                elif opcode == CMS_OP_CARD_INFO_REQ:
-                    data = self.MAILBOX.get(index=(1+wordSel), read=True)
-                ###########################################################
-                elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
-                    data = self.MAILBOX.get(index=(0x8//4), read=True)
-                ###########################################################
-                elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
-                    data = self.MAILBOX.get(index=(0x14//4), read=True)
-                ###########################################################
-                else:
-                    transaction.error('Unknown operation')
-                    continue
-                ###########################################################
+        ######################################################################################################
+        # 3. The host sets CONTROL_REG[5] to 1 to indicate a new request message is available to CMS firmware.
+        ######################################################################################################
 
-                # Close out the read transaction
-                dataBa = bytearray(data.to_bytes(4, 'little', signed=False))
-                transaction.setData(dataBa, 0)
-                transaction.done()
+        self.CONTROL_REG[5].set(value=0x1, write=True)
+
+        #######################################################################################################################
+        # 4. The host polls CONTROL_REG[5] until CMS firmware sets to 0, indicating the CMS response message is in the mailbox.
+        #######################################################################################################################
+
+        poll_start = time.time()
+        timed_out = False
+        while self.CONTROL_REG[5].get(read=True) != 0:
+            if time.time() - poll_start > 5.0:
+                transaction.error('Timed out waiting for CMS firmware response (CONTROL_REG[5] stuck at 1)')
+                timed_out = True
+                break
+            time.sleep(self._pollPeriod)
+        if timed_out:
+            return
+
+        ################################################################################
+        # 5. The host reads HOST_MSG_ERROR_REG to confirm no message errors are present.
+        ################################################################################
+
+        resp = self.HOST_MSG_ERR_REG.get(read=True)
+        if resp != 0:
+            if (resp == CMS_HOST_MSG_QSFP_FAIL) and (opcode == CMS_OP_BYTE_READ_MODULE_I2C):
+                self._qsfpFailTime[cageSel] = time.monotonic()
+            transaction.error(f'AXIL tranaction failed with RESP: {resp}')
+            return
+
+        #####################################################################################
+        # 6. If no errors are reported, the host reads the response message from the mailbox.
+        #####################################################################################
+
+        ###########################################################
+        if isWrite:
+            transaction.done()
+            return
+        ###########################################################
+        elif opcode == CMS_OP_CARD_INFO_REQ:
+            data = self.MAILBOX.get(index=(1+wordSel), read=True)
+        ###########################################################
+        elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
+            # The CMS firmware sometimes answers this request with a wrong word (the other
+            # cage's I/O, or zero) and no error in HOST_MSG_ERROR_REG: on a Varium C1100 about
+            # 2-6% of reads, at any time after start, with the same wrong word repeated for up
+            # to ~0.5 s. Re-requesting does not help much, so the read back is not trusted for
+            # anything written back to the module (see CMS_OP_WRITE_MODULE_LOW_SPEED_IO above,
+            # CmsLowSpeedIo._qsfpReset and issue #329)
+            data = self.MAILBOX.get(index=(0x8//4), read=True)
+        ###########################################################
+        elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
+            data = self.MAILBOX.get(index=(0x14//4), read=True)
+        ###########################################################
+        else:
+            transaction.error('Unknown operation')
+            return
+        ###########################################################
+
+        # Close out the read transaction
+        dataBa = bytearray(data.to_bytes(4, 'little', signed=False))
+        transaction.setData(dataBa, 0)
+        transaction.done()
 
     def _stop(self):
         self._queue.put(None)
@@ -1763,11 +1816,11 @@ class CmsLowSpeedIo(pr.Device):
 
             self.add(pr.RemoteCommand(
                 name        = 'QSFP_RESET_L',
-                description = '(0: Reset Active, 1: Reset Clear)',
+                description = '(0: Reset Active, 1: Reset Clear). Also returns QSFP_LPMODE to High Power Mode',
                 offset      = 0x0,
                 bitSize     = 1,
                 bitOffset   = 0,
-                function    = lambda cmd: cmd.post(0),
+                function    = self._qsfpReset,
             ))
 
         elif moduleType=='DSFP':
@@ -1849,6 +1902,14 @@ class CmsLowSpeedIo(pr.Device):
         else:
             raise ValueError(f"Unsupported moduleType '{moduleType}'. Must be one of: 'QSFP', 'DSFP', 'SFP' ")
 
+    @staticmethod
+    def _qsfpReset(cmd):
+        # CMS_OP_WRITE_MODULE_LOW_SPEED_IO sends QSFP_LPMODE together with QSFP_RESET_L, and
+        # the block shadow of QSFP_LPMODE comes from a low speed I/O read the CMS may have
+        # answered with a wrong word. Send a known QSFP_LPMODE (High Power Mode) instead
+        cmd.parent.QSFP_LPMODE.set(0, write=False)
+        cmd.post(0)
+
 class CmsSubsystem(pr.Device):
     def __init__(self, pollPeriod=0.0, moduleType=None, numCages=1, **kwargs):
         super().__init__(**kwargs)
@@ -1877,6 +1938,7 @@ class CmsSubsystem(pr.Device):
             offset  = 0x0000,
             hidden  = True,
             pollPeriod = pollPeriod,
+            moduleType = moduleType,
         ))
         self.proxy = _ProxySlave(self.Mailbox)
 

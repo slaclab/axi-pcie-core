@@ -128,7 +128,7 @@ Notes
 -----
 
 * :repo:`shared/rtl/AxiPcieSharedPkg.vhd` defines ``HW_TYPE_*`` integer constants for every
-  supported board (e.g., ``HW_TYPE_XILINX_KCU1500_C``, ``HW_TYPE_BITT_WARE_XUP_VV8_C``).
+  supported board (e.g., ``HW_TYPE_XILINX_KCU1500_C``, ``HW_TYPE_BITTWARE_XUP_VV8_VU9P_C``).
   These are the canonical board taxonomy; the ``PCIE_HW_TYPE_G`` register in
   ``PcieAxiVersion`` returns the ``HW_TYPE_*`` value burned into firmware, and
   ``AxiPcieCore`` validates it at startup against the ``boardType`` constructor argument.

@@ -99,14 +99,17 @@ The installed ``fpga-pcie-reprogram`` command wraps
 Safety Checks
 --------------
 
-The ``gen_release``, ``build-deb-pkg``, and ``upload-deb-pkg`` jobs all
-require ``startsWith(github.ref, 'refs/tags/')``. On non-tag pushes
+The ``build-deb-pkg`` and ``upload-deb-pkg`` jobs require
+``startsWith(github.ref, 'refs/tags/')``, and ``gen_release`` is gated on a
+tag inside the reusable ruckus workflow it calls. On non-tag pushes
 (including pushes to ``main`` and feature branches) only the
-``test_and_document`` job runs; no release artefacts are produced.
+``test_and_document`` and ``rtl_test`` jobs run; no release artefacts are
+produced.
 
-The ``test_and_document`` job (flake8 + ``python -m compileall``) is a
-dependency of ``gen_release``, so a tag push that fails linting will not
-produce a release.
+The ``test_and_document`` job (flake8 + ``python -m compileall``) and the
+``rtl_test`` job (GHDL/cocotb regression) are dependencies of
+``gen_release``, so a tag push that fails linting or the RTL regression will
+not produce a release.
 
 .. _migration-note:
 

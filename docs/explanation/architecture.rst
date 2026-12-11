@@ -79,12 +79,12 @@ is bounded to 8.
 
 Each DMA lane exposes two AXI-Stream channels to the application:
 
-* **Inbound (IB)**: data flowing from the host into the FPGA application.
-  The DMA engine reads host DMA buffers over PCIe and drives ``dmaObMasters``
-  toward the application.
-* **Outbound (OB)**: data flowing from the FPGA application to the host.
-  The application drives ``dmaIbMasters`` into the DMA engine, which writes
-  the data into host DMA buffers over PCIe.
+* **Inbound (IB)**: data flowing from the FPGA application into the PCIe
+  core.  The application drives ``dmaIbMasters`` into the DMA engine, which
+  writes the data into host DMA buffers over PCIe.
+* **Outbound (OB)**: data flowing from the PCIe core to the FPGA
+  application.  The DMA engine reads host DMA buffers over PCIe and drives
+  ``dmaObMasters`` toward the application.
 
 The IB/OB FIFO depth, descriptor back-pressure, and the DMA IRQ path are
 described in the ``PCIe DMA Model`` page.

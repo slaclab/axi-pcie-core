@@ -55,8 +55,8 @@ The build system chains from the downstream project inward through four levels:
    depending on the board's optional memory configuration.
 
 Some boards impose additional constraints.  ``XilinxAlveoU55c``, for example, requires
-Vivado 2024.2 and sources a block-design subtree (``bd/``) before loading the shared
-library.  These variations are handled inside each board's own ``ruckus.tcl``; the
+Vivado 2024.2 and sources a block-design subtree (``bd/``) immediately after loading
+the shared library.  These variations are handled inside each board's own ``ruckus.tcl``; the
 downstream project's entry point remains unchanged.
 
 Adding a New Board (overview)

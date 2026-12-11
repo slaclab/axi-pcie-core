@@ -51,11 +51,13 @@ directly; instead it assembles a tree of sub-devices at fixed offsets.
    * - ``AxiStreamMonAxiL`` (DmaIbAxisMon)
      - ``0x60000``
      - Always
-     - DMA inbound (host to FPGA) stream monitor; ``numberLanes=numDmaLanes``
+     - Monitors the ``dmaIbMasters`` streams (FPGA application to host, into
+       the DMA engine); ``numberLanes=numDmaLanes``
    * - ``AxiStreamMonAxiL`` (DmaObAxisMon)
      - ``0x68000``
      - Always
-     - DMA outbound (FPGA to host) stream monitor; ``numberLanes=numDmaLanes``
+     - Monitors the ``dmaObMasters`` streams (host to FPGA application, out
+       of the DMA engine); ``numberLanes=numDmaLanes``
    * - ``xil.AxiPciePhy``
      - ``0x10000``
      - ``not sim``

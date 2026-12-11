@@ -187,9 +187,11 @@ class _Mailbox(pr.Device):
         ###########################################################
         elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
             if isWrite: # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
+                # Only BIT1 (QSFP_LPMODE/DSFP_LPW) and BIT0 (QSFP_RESET_L/DSFP_RST) are host driven.
+                # The other bits are module outputs that come from the block shadow, so do not send them
                 self.MAILBOX.set(index=0, value=0x0E000000, write=True)
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
-                self.MAILBOX.set(index=2, value=data,       write=True)
+                self.MAILBOX.set(index=2, value=data & 0x3, write=True)
             else: # CMS_OP_READ_MODULE_LOW_SPEED_IO
                 self.MAILBOX.set(index=0, value=0x0D000000, write=True)
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
@@ -266,6 +268,11 @@ class _Mailbox(pr.Device):
             data = self.MAILBOX.get(index=(1+wordSel), read=True)
         ###########################################################
         elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
+            # The CMS firmware sometimes answers this request with a wrong word (the other
+            # cage's I/O, or zero) and no error in HOST_MSG_ERROR_REG: on a Varium C1100 about
+            # 2-6% of reads, at any time after start, with the same wrong word repeated for up
+            # to ~0.5 s. Re-requesting does not help much, so the read back is not trusted for
+            # anything written back to the module (see CmsLowSpeedIo._qsfpReset and issue #329)
             data = self.MAILBOX.get(index=(0x8//4), read=True)
         ###########################################################
         elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
@@ -1801,11 +1808,11 @@ class CmsLowSpeedIo(pr.Device):
 
             self.add(pr.RemoteCommand(
                 name        = 'QSFP_RESET_L',
-                description = '(0: Reset Active, 1: Reset Clear)',
+                description = '(0: Reset Active, 1: Reset Clear). Also returns QSFP_LPMODE to High Power Mode',
                 offset      = 0x0,
                 bitSize     = 1,
                 bitOffset   = 0,
-                function    = lambda cmd: cmd.post(0),
+                function    = self._qsfpReset,
             ))
 
         elif moduleType=='DSFP':
@@ -1886,6 +1893,14 @@ class CmsLowSpeedIo(pr.Device):
 
         else:
             raise ValueError(f"Unsupported moduleType '{moduleType}'. Must be one of: 'QSFP', 'DSFP', 'SFP' ")
+
+    @staticmethod
+    def _qsfpReset(cmd):
+        # CMS_OP_WRITE_MODULE_LOW_SPEED_IO sends QSFP_LPMODE together with QSFP_RESET_L, and
+        # the block shadow of QSFP_LPMODE comes from a low speed I/O read the CMS may have
+        # answered with a wrong word. Send a known QSFP_LPMODE (High Power Mode) instead
+        cmd.parent.QSFP_LPMODE.set(0, write=False)
+        cmd.post(0)
 
 class CmsSubsystem(pr.Device):
     def __init__(self, pollPeriod=0.0, moduleType=None, numCages=1, **kwargs):

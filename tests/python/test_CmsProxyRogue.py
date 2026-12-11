@@ -13,6 +13,8 @@
 #   cage with no module, a request that times out while it waits in the queue,
 #   a register access that fails inside the worker, a burst of requests queued
 #   behind a cage with no module), each followed by a normal module read.
+#   Then the low speed I/O writes: QSFP_RESET_L (a posted write) and a write
+#   whose block shadow holds read only bits.
 # - Stimulus: Real Rogue transactions through the PyRogue CmsSubsystem against
 #   a simulated CMS register window (CONTROL_REG, HOST_MSG_ERROR_REG, MAILBOX)
 #   that answers the module I2C byte read and low speed I/O requests. By default
@@ -21,7 +23,9 @@
 #   worker thread stays alive and the next module read succeeds; a request
 #   whose caller already timed out is not sent to the mailbox; requests that
 #   were queued behind a failed module are not sent either, and a request made
-#   after the failure still is.
+#   after the failure still is. QSFP_RESET_L sends CMS_OP_WRITE_MODULE_LOW_SPEED_IO
+#   with QSFP_LPMODE cleared; a low speed I/O write sends only the host driven
+#   bits.
 # - Timing: Synchronous memory transactions with a bounded Rogue timeout, so a
 #   dead worker shows up as a timeout instead of a hang.
 
@@ -56,6 +60,7 @@ class CmsMemory(rim.Slave):
         self.latency    = 0.0     # time the CMS takes to answer a request
         self.nakLatency = 0.0     # same, for a cage with no module
         self.requests   = []      # (opcode, cage) of every mailbox request
+        self.lsioWrites = []      # (cage, data) of every low speed I/O write
         self.failNext   = False   # next register access returns an error
         self.busy       = False
         self.busyUntil  = 0.0
@@ -70,6 +75,8 @@ class CmsMemory(rim.Slave):
         error  = 0
         if opcode == 0x0D:    # CMS_OP_READ_MODULE_LOW_SPEED_IO
             self.regs[MAILBOX + 0x8] = 0x01 if self.present[cage] else 0x19
+        elif opcode == 0x0E:  # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
+            self.lsioWrites.append((cage, self.regs.get(MAILBOX + 0x8, 0)))
         elif opcode == 0x0F:  # CMS_OP_BYTE_READ_MODULE_I2C
             if self.present[cage]:
                 self.regs[MAILBOX + 0x14] = self.byte(cage, self.regs.get(MAILBOX + 0x10, 0))
@@ -206,9 +213,12 @@ def test_requests_queued_behind_absent_module_do_not_hold_up_other_cage(cms_root
     root, memory = cms_root
     empty, good = root.Cms.Module[1], root.Cms.Module[0]
 
-    # Every block of the empty cage is queued before its first request fails
+    # Every block of the empty cage is queued before its first request fails. Hold
+    # the mailbox worker while queueing, or its CONTROL_REG polling can keep this
+    # thread from queueing the rest until after the failure
     memory.nakLatency = 0.15
-    empty.readBlocks()
+    with root.Cms.Mailbox._memLock:
+        empty.readBlocks()
     assert good.Byte[0].get(read=True) == memory.byte(0, 0)
 
     # Only the first request reached the mailbox; the rest were failed unsent
@@ -224,3 +234,27 @@ def test_requests_queued_behind_absent_module_do_not_hold_up_other_cage(cms_root
     memory.present[1] = True
     assert empty.Byte[1].get(read=True) == memory.byte(1, 1)
     assert root.Cms.Mailbox._pollThread.is_alive()
+
+
+def test_qsfp_reset_sends_low_speed_io_write(cms_root):
+    root, memory = cms_root
+    lsio = root.Cms.QsfpLowSpeedIo[0]
+
+    # A shadow left by a wrong read: other cage's I/O plus Low Power Mode
+    lsio.QSFP_MODPRS_L.set(1, write=False)
+    lsio.QSFP_LPMODE.set(1, write=False)
+    lsio.QSFP_RESET_L()
+
+    assert memory.requests[-1] == (0x0E, 0)
+    assert memory.lsioWrites == [(0, 0x0)]
+    assert lsio.QSFP_LPMODE.value() == 0
+
+
+def test_low_speed_io_write_sends_only_host_driven_bits(cms_root):
+    root, memory = cms_root
+    lsio = root.Cms.QsfpLowSpeedIo[1]
+
+    assert lsio.QSFP_MODPRS_L.get(read=True) == 1  # block shadow now 0x19
+    lsio.QSFP_LPMODE.set(1)
+
+    assert memory.lsioWrites == [(1, 0x3)]

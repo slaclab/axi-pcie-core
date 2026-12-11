@@ -186,7 +186,7 @@ architecture mapping of XilinxAlveoV80PciePhyWrapper is
          mAxi_ruser         : in    std_logic_vector (127 downto 0);
          mAxi_wid           : out   std_logic_vector (15 downto 0);
          mAxi_wuser         : out   std_logic_vector (127 downto 0);
-         sAxiLpd_awaddr     : in    std_logic_vector (63 downto 0);
+         sAxiLpd_awaddr     : in    std_logic_vector (31 downto 0);
          sAxiLpd_awregion   : in    std_logic_vector (3 downto 0);
          sAxiLpd_awlen      : in    std_logic_vector (7 downto 0);
          sAxiLpd_awsize     : in    std_logic_vector (2 downto 0);
@@ -205,7 +205,7 @@ architecture mapping of XilinxAlveoV80PciePhyWrapper is
          sAxiLpd_bresp      : out   std_logic_vector (1 downto 0);
          sAxiLpd_bvalid     : out   std_logic;
          sAxiLpd_bready     : in    std_logic;
-         sAxiLpd_araddr     : in    std_logic_vector (63 downto 0);
+         sAxiLpd_araddr     : in    std_logic_vector (31 downto 0);
          sAxiLpd_arregion   : in    std_logic_vector (3 downto 0);
          sAxiLpd_arlen      : in    std_logic_vector (7 downto 0);
          sAxiLpd_arsize     : in    std_logic_vector (2 downto 0);
@@ -331,8 +331,7 @@ begin
          pciRstN            => pciRstN,
          -- PL CPM5 manager port (axi_noc_0/S01_AXI -> cips/NOC_PMC_AXI_0 -> CPM5 registers)
          -- AXI-Lite master mapped onto the AXI4 slave (single-beat 32-bit).
-         sAxiLpd_awaddr(31 downto 0)  => msiWriteMaster.awaddr(31 downto 0),
-         sAxiLpd_awaddr(63 downto 32) => (others => '0'),
+         sAxiLpd_awaddr               => msiWriteMaster.awaddr(31 downto 0),
          sAxiLpd_awregion             => (others => '0'),
          sAxiLpd_awlen      => (others => '0'),  -- single beat
          sAxiLpd_awsize     => "010",            -- 4 bytes
@@ -351,8 +350,7 @@ begin
          sAxiLpd_bresp      => msiWriteSlave.bresp,
          sAxiLpd_bvalid     => msiWriteSlave.bvalid,
          sAxiLpd_bready     => msiWriteMaster.bready,
-         sAxiLpd_araddr(31 downto 0)  => msiReadMaster.araddr(31 downto 0),
-         sAxiLpd_araddr(63 downto 32) => (others => '0'),
+         sAxiLpd_araddr               => msiReadMaster.araddr(31 downto 0),
          sAxiLpd_arregion             => (others => '0'),
          sAxiLpd_arlen      => (others => '0'),
          sAxiLpd_arsize     => "010",

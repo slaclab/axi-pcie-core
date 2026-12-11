@@ -254,7 +254,8 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``XIL_DEVICE_G``
      - ``0x40C``
      - RO
-     - FPGA family enum: 0=ULTRASCALE, 1=7SERIES
+     - FPGA family enum: 0=ULTRASCALE, 1=7SERIES, 2=ULTRASCALE_PLUS, 3=VERSAL,
+       0xFFFFFFFF=ERROR
    * - ``DMA_CLK_FREQ_C``
      - ``0x410``
      - RO
@@ -262,7 +263,7 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``BOOT_PROM_G``
      - ``0x414``
      - RO
-     - Boot PROM type enum: BPI / SPIx8 / SPIx4 / UNDEFINED
+     - Boot PROM type enum: BPI / SPIx8 / SPIx4 / PS / UNDEFINED
    * - ``DMA_AXIS_CONFIG_G_TDATA_BYTES_C``
      - ``0x418 [31:24]``
      - RO

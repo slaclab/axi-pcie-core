@@ -204,7 +204,8 @@ offset ``0x400`` and above.
      - ``XIL_DEVICE_G``
      - 31:0
      - RO
-     - Device family: 0 = UltraScale, 1 = 7-Series.
+     - Device family: 0 = ULTRASCALE, 1 = 7SERIES, 2 = ULTRASCALE_PLUS,
+       3 = VERSAL, 0xFFFFFFFF = unknown.
    * - ``0x410``
      - ``DMA_CLK_FREQ_C``
      - 31:0
@@ -214,7 +215,8 @@ offset ``0x400`` and above.
      - ``BOOT_PROM_G``
      - 31:0
      - RO
-     - Boot PROM type: 0 = BPI, 1 = SPIx8, 2 = SPIx4.
+     - Boot PROM type: 0 = BPI, 1 = SPIx8, 2 = SPIx4, 3 = PS (Versal PMC/OSPI),
+       0xFFFFFFFF = undefined.
    * - ``0x418``
      - ``DMA_AXIS_CONFIG_G`` (packed)
      - 31:0

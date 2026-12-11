@@ -184,7 +184,7 @@ async def _run(dut, stimulus):
     tb = TB(dut)
     await tb.start()
     senders = [
-        cocotb.start_soon(stimulus(tb.drivers[lane], random.Random(f"{stimulus.__name__}-{lane}")))
+        cocotb.start_soon(stimulus(tb.drivers[lane], random.Random(f"{stimulus.__qualname__}-{lane}")))
         for lane in range(NUM_LANES)
     ]
     expected = [await sender for sender in senders]

@@ -198,7 +198,7 @@ transactions from a peer FPGA over a shared PCIe root complex.
      - RW
      - Per-lane transmit enable bitmask
    * - ``AxiWriteCache``
-     - ``0x0F8 [27:24]``
+     - ``0x0F8 [19:16]``
      - RW
      - AXI write-cache attribute (4 bits, drives ``AWCACHE``)
    * - ``CountReset`` (command)

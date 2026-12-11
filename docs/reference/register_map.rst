@@ -169,7 +169,7 @@ offset ``0x400`` and above.
      - ``Reserved``
      - 31:0
      - RO
-     - Reserved, reads zero.
+     - Reserved, reads ``0x00000001``.
    * - ``0x408``
      - ``DRIVER_TYPE_ID_G``
      - 31:0

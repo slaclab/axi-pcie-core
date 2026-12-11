@@ -106,15 +106,18 @@ OB path (FPGA application → host), including the descriptor and IRQ paths:
       |
       v
     PCIe PHY (per-board .dcp wrapper, 250 MHz recovered clock)
-      |
-      |  AXI4 (256-bit data, 64-bit addr, ID_BITS=4)
-      |
-      v
-    AxiPcieCrossbar  (DMA_SIZE_G + 2 slaves -> 1 master -> PCIe PHY)
-      |
-      +---> AxiPcieReg  (register path -> BAR0 AXI-Lite slaves)
-      |
-      +---> AxiPcieDma  (AxiStreamDmaV2 engine, DMA_SIZE_G lanes)
+      |                                      ^
+      |  BAR0 AXI4 master                    |  DMA AXI4 slave
+      |  (regReadMaster/regWriteMaster)      |  (dmaReadMaster/dmaWriteMaster)
+      v                                      |
+    AxiPcieReg                           AxiPcieDma
+    (AXI4 to AXI-Lite bridge and BAR0      |
+     crossbar: DMA control, PHY,           +--- AxiPcieCrossbar (DMA_SIZE_G + 2 slaves -> 1 master)
+     AxiVersion, SysMon, PROM, I2C,        |      slot 0 = descriptor read / PIP write
+     GPU, application)                     |      slots 1..DMA_SIZE_G = DMA lanes
+                                           |      slot DMA_SIZE_G+1 = user AXI4 port
+                                           |
+                                           +--- AxiStreamDmaV2 engine, DMA_SIZE_G lanes
                |
                |  IB path (host -> FPGA application)
                +--- IB FIFO 0 --> appAxisMasters[0]  -> application lane 0

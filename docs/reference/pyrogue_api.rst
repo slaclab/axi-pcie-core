@@ -380,7 +380,7 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
      - RO
      - Maximum DMA buffer count compiled into firmware
    * - ``AxiBusWidth``
-     - ``0x04 [31:16]``
+     - ``0x04 [23:16]``
      - RO
      - AXI data bus width in bytes
    * - ``WriteCount``

@@ -151,7 +151,10 @@ class _Mailbox(pr.Device):
             transaction.error(f'CMS cage {cageSel} module did not answer an earlier request (CMS_HOST_MSG_QSFP_FAIL)')
             return
 
-        if transaction.type() == rogue.interfaces.memory.Write:
+        # RemoteVariable.post() issues rim.Post, which is a write as far as the CMS is concerned
+        isWrite = transaction.type() in (rogue.interfaces.memory.Write, rogue.interfaces.memory.Post)
+
+        if isWrite:
             dataBa = bytearray(4)
             transaction.getData(dataBa, 0)
             data = int.from_bytes(dataBa, 'little', signed=False)
@@ -177,13 +180,13 @@ class _Mailbox(pr.Device):
 
         ###########################################################
         if opcode == CMS_OP_CARD_INFO_REQ:
-            if transaction.type() == rogue.interfaces.memory.Write:
+            if isWrite:
                 transaction.error('CMS_OP_CARD_INFO_REQ are read only registers')
                 return
             self.MAILBOX.set(index=0, value=0x04000000, write=True)
         ###########################################################
         elif opcode == CMS_OP_READ_MODULE_LOW_SPEED_IO:
-            if transaction.type() == rogue.interfaces.memory.Write: # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
+            if isWrite: # CMS_OP_WRITE_MODULE_LOW_SPEED_IO
                 self.MAILBOX.set(index=0, value=0x0E000000, write=True)
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
                 self.MAILBOX.set(index=2, value=data,       write=True)
@@ -192,7 +195,7 @@ class _Mailbox(pr.Device):
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
         ###########################################################
         elif opcode == CMS_OP_BYTE_READ_MODULE_I2C:
-            if transaction.type() == rogue.interfaces.memory.Write: # CMS_OP_WRITE_READ_MODULE_I2C
+            if isWrite: # CMS_OP_WRITE_READ_MODULE_I2C
                 self.MAILBOX.set(index=0, value=0x10000000, write=True)
                 self.MAILBOX.set(index=1, value=cageSel,    write=True)
                 self.MAILBOX.set(index=2, value=pageSel,    write=True)
@@ -255,8 +258,9 @@ class _Mailbox(pr.Device):
         #####################################################################################
 
         ###########################################################
-        if transaction.type() == rogue.interfaces.memory.Write:
+        if isWrite:
             transaction.done()
+            return
         ###########################################################
         elif opcode == CMS_OP_CARD_INFO_REQ:
             data = self.MAILBOX.get(index=(1+wordSel), read=True)

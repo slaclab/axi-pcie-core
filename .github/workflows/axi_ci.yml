@@ -105,8 +105,6 @@ jobs:
           activate-environment: sudo_rogue_axpcie_surf_env_v3
           channels: conda-forge,tidair-tag
           python-version: '3.10'
-          cache-environment: true
-          cache-environment-key: ${{ runner.os }}-focal-conda-v2
 
       - name: Install Dependencies
         shell: bash -l {0}

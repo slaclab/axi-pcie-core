@@ -15,7 +15,8 @@
 #   behind a cage with no module), each followed by a normal module read.
 # - Stimulus: Real Rogue transactions through the PyRogue CmsSubsystem against
 #   a simulated CMS register window (CONTROL_REG, HOST_MSG_ERROR_REG, MAILBOX)
-#   that answers the module I2C byte read and low speed I/O requests.
+#   that answers the module I2C byte read and low speed I/O requests. By default
+#   it answers before the host reads CONTROL_REG again, as a fast CMS can.
 # - Checks: Each failure is reported on that transaction only; the mailbox
 #   worker thread stays alive and the next module read succeeds; a request
 #   whose caller already timed out is not sent to the mailbox; requests that
@@ -57,7 +58,6 @@ class CmsMemory(rim.Slave):
         self.requests   = []      # (opcode, cage) of every mailbox request
         self.failNext   = False   # next register access returns an error
         self.busy       = False
-        self.sawBusy    = False
         self.busyUntil  = 0.0
 
     @staticmethod
@@ -80,17 +80,17 @@ class CmsMemory(rim.Slave):
         self.regs[HOST_MSG_ERR] = error
         self.requests.append((opcode, cage))
         self.busy      = True
-        self.sawBusy   = False
         self.busyUntil = time.monotonic() + (self.nakLatency if error else self.latency)
 
     def _read(self, addr):
         value = self.regs.get(addr, 0)
         if addr == CONTROL_REG and self.busy:
-            # Bit 5 reads back set at least once, then until the CMS has answered
-            if self.sawBusy and time.monotonic() >= self.busyUntil:
+            # Bit 5 reads back set until the CMS has answered. With no latency the
+            # CMS has answered before the host reads the register again, so the
+            # proxy must not verify the request write
+            if time.monotonic() >= self.busyUntil:
                 self.busy = False
             else:
-                self.sawBusy = True
                 value |= (1 << 5)
         return value
 

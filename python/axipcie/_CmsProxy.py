@@ -59,6 +59,9 @@ class _Mailbox(pr.Device):
         ))
 
 
+        # The CMS firmware clears this bit when the response is in the mailbox, so
+        # a read back right after the request write can race it. Step 4 of the
+        # handshake polls the bit instead
         self.add(pr.RemoteVariable(
             name      = 'CONTROL_REG[5]',
             mode      = 'RW',
@@ -66,6 +69,7 @@ class _Mailbox(pr.Device):
             groups    = groups,
             bitSize   = 1,
             bitOffset = 5,
+            verify    = False,
         ))
 
         self.add(pr.RemoteVariable(

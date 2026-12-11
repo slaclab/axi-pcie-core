@@ -58,8 +58,8 @@ Submodule Version Locks
 :repo:`shared/ruckus.tcl` calls ``SubmoduleCheck`` to enforce minimum versions
 of the other SLAC firmware submodules:
 
-- ``surf >= 2.71.0``
-- ``ruckus >= 4.24.2``
+- ``surf >= 2.77.0``
+- ``ruckus >= 4.33.1``
 
 If your project's pinned submodule revisions do not satisfy these constraints,
 the build will exit with an error from ``SubmoduleCheck``.  To bypass the

@@ -589,7 +589,8 @@ Ports
    * - ``axiReady``
      - out
      - ``sl``
-     - PIP transmit-path ready status.
+     - Receive-path depacketizer ``initDone`` (lane 0); used by the simulation
+       testbench to know when the PIP receive side is ready.
    * - ``sAxiWriteMaster``
      - in
      - ``AxiWriteMasterType``

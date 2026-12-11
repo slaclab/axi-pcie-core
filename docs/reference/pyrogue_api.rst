@@ -418,7 +418,9 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
    * - ``CountReset`` (command)
      - ``0x20``
      - WO
-     - Clear all status counters plus IB/OB stream monitors
+     - Clear the core's status counters (register 0x20 only).  The Python
+       helper ``countReset()`` calls this and also resets the
+       ``GpuIbAxisMon`` / ``GpuObAxisMon`` stream monitors.
    * - ``VersionNumber``
      - ``0x30 [7:0]``
      - RO

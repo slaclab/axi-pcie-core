@@ -260,7 +260,7 @@ Next Steps
 - For a complete list of supported boards and their Vivado version
   requirements, see :doc:`/reference/supported_boards`.
 - For the in-hardware PRBS test variant of the same XilinxVariumC1100
-  flow (a second target that pulls in ``common/PrbsTester`` and the board
-  ``ddr`` subtree), see ``firmware/targets/XilinxVariumC1100/XilinxVariumC1100PrbsTester/``
+  flow (a second target that pulls in ``common/PrbsTester`` and uses the board
+  ``hbm`` DMA buffer), see ``firmware/targets/XilinxVariumC1100/XilinxVariumC1100PrbsTester/``
   in ``pgp-pcie-apps``.  The build invocation is identical (``cd`` into the
   target directory and run ``make``).

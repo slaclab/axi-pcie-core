@@ -72,4 +72,4 @@ set_false_path -from [get_ports {pciRstL}]
 set_false_path -through [get_nets {U_ExtendedCore/REAL_PCIE.U_AxiPciePhy/sysRstL}]
 set_false_path -through [get_nets {U_ExtendedCore/REAL_PCIE.U_AxiPciePhy/U_AxiPcie/inst/inst/cfg_max*}]
 
-set_property HIGH_PRIORITY true [get_nets {U_ExtendedCore/REAL_PCIE.U_AxiPciePhy/U_AxiPcie/inst/pcie3_ip_i/inst/gt_top_i/phy_clk_i/CLK_USERCLK}]
+set_property HIGH_PRIORITY true [get_nets -of_objects [get_pins {U_ExtendedCore/REAL_PCIE.U_AxiPciePhy/U_AxiPcie/inst/pcie3_ip_i/inst/gt_top_i/phy_clk_i/bufg_gt_userclk/O}]]

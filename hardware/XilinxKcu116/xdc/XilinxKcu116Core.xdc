@@ -86,7 +86,7 @@ set_clock_groups -asynchronous -group [get_clocks pciRefClkP] -group [get_clocks
 set_false_path -from [get_ports {pciRstL}]
 set_false_path -through [get_nets {U_Core/REAL_PCIE.U_AxiPciePhy/sysRstL}]
 
-set_property HIGH_PRIORITY true [get_nets {U_Core/REAL_PCIE.U_AxiPciePhy/U_AxiPcie/inst/pcie4_ip_i/inst/gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/bufg_gt_userclk/O}]
+set_property HIGH_PRIORITY true [get_nets -of_objects [get_pins {U_Core/REAL_PCIE.U_AxiPciePhy/U_AxiPcie/inst/pcie4_ip_i/inst/gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/bufg_gt_userclk/O}]]
 
 ######################################
 # BITSTREAM: .bit file Configuration #

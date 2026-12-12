@@ -49,7 +49,7 @@
 ##-----------------------------------------------------------------------------
 ##
 ## Project    : UltraScale+ FPGA PCI Express v4.0 Integrated Block
-## File       : ip_pcie4_uscale_plus_x1y2.xdc
+## File       : ip_pcie4_uscale_plus_x0y1.xdc
 ## Version    : 1.3
 ##-----------------------------------------------------------------------------
 #
@@ -66,10 +66,10 @@
 #
 # Family       - virtexuplus
 # Part         - xcu250
-# Package      - fsgd2104
+# Package      - figd2104
 # Speed grade  - -2L
 # PCIe Block   - X0Y1
-# Xilinx BNo   - 15
+# Xilinx BNo   - 16
 #
 # Xilinx Reference Board is AU250
 #
@@ -115,7 +115,7 @@
 ###############################################################################
 # Add PCIe LOC Constraints Here
 #
-set_property LOC PCIE40E4_X1Y2 [get_cells pcie_4_0_pipe_inst/pcie_4_0_e4_inst]
+set_property LOC PCIE40E4_X0Y1 [get_cells pcie_4_0_pipe_inst/pcie_4_0_e4_inst]
 #
 # Constraining GT TXOUTCLK to 500 MHz
 create_clock -period 2.0 [get_pins -filter {REF_PIN_NAME=~TXOUTCLK} -of_objects [get_cells -hierarchical -filter { PRIMITIVE_TYPE =~ ADVANCED.GT.* }]]
@@ -211,12 +211,12 @@ set_false_path -to [get_pins user_reset_reg/PRE]
 # CLOCK_ROOT LOCKing to Reduce CLOCK SKEW
 # Add/Edit  Clock Routing Option to improve clock path skew
 ###############################################################################
-set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X1Y2]] [get_nets -of_objects [get_pins bufg_gt_sysclk/O]]
-set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X1Y2]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_intclk/O]]
-set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X1Y2]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_coreclk/O]]
-set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X1Y2]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_userclk/O]]
-set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X1Y2]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_pclk/O]]
-set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X1Y2]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_mcapclk/O]]
+set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X0Y1]] [get_nets -of_objects [get_pins bufg_gt_sysclk/O]]
+set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X0Y1]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_intclk/O]]
+set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X0Y1]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_coreclk/O]]
+set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X0Y1]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_userclk/O]]
+set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X0Y1]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_pclk/O]]
+set_property USER_CLOCK_ROOT [get_clock_regions -of_objects [get_sites PCIE40E4_X0Y1]] [get_nets -of_objects [get_pins -hierarchical -filter NAME=~*/phy_clk_i/bufg_gt_mcapclk/O]]
 #
 #set_property CLOCK_DELAY_GROUP group_i0 [get_nets {gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/*TXOUTCLK*}]
 #set_property CLOCK_DELAY_GROUP group_i0 [get_nets {gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/*USERCLK*}]

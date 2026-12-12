@@ -7,6 +7,9 @@
 # copied, modified, propagated, or distributed except according to the terms
 # contained in the LICENSE.txt file.
 #-----------------------------------------------------------------------------
+import rogue
+rogue.Version.minVersion('6.1.0')
+
 from axipcie._CmsProxy        import *
 from axipcie._BittWareXupVv8QsfpGpio import *
 from axipcie._AxiGpuAsyncCore import *

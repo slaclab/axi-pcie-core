@@ -126,26 +126,26 @@ Ports
      - out
      - ``slv(7 downto 0)``
      - Per-group buffer-full pause signals from the DMA engine.
-   * - **DMA Streams (Outbound, FPGA to Host)**
+   * - **DMA Streams (Outbound, Host to FPGA)**
      -
      -
      -
    * - ``dmaObMasters``
      - out
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Outbound DMA stream masters (FPGA application to host).
+     - Outbound DMA stream masters (host to FPGA application).
    * - ``dmaObSlaves``
      - in
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``
      - Outbound DMA stream flow-control slaves.
-   * - **DMA Streams (Inbound, Host to FPGA)**
+   * - **DMA Streams (Inbound, FPGA to Host)**
      -
      -
      -
    * - ``dmaIbMasters``
      - in
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Inbound DMA stream masters (host to FPGA application).
+     - Inbound DMA stream masters (FPGA application to host).
    * - ``dmaIbSlaves``
      - out
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``
@@ -446,7 +446,7 @@ Ports
    * - ``dmaObMasters``
      - out
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Outbound DMA stream masters (FPGA to host).
+     - Outbound DMA stream masters (host to FPGA).
    * - ``dmaObSlaves``
      - in
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``
@@ -454,7 +454,7 @@ Ports
    * - ``dmaIbMasters``
      - in
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Inbound DMA stream masters (host to FPGA).
+     - Inbound DMA stream masters (FPGA to host).
    * - ``dmaIbSlaves``
      - out
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``

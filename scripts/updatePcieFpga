@@ -361,6 +361,10 @@ if __name__ == "__main__":
                     break
                 ent = promptForImageNumber(imgLst)
 
+            if ent is None:
+                print('\nNo image selected, PROM not reprogrammed')
+                sys.exit(0)
+
             if ent is not None:
                 if (promType == 'SPIx8'):
                     pri = ent[0] + '_primary.' + ent[1]

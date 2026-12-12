@@ -318,8 +318,8 @@ The board-level ``ruckus.tcl`` is the entry point that downstream project
     # Load the PCIe PHY subtree
     loadRuckusTcl "$::DIR_PATH/pcie"
 
-    # Optionally load DDR4 or HBM (see Step 8)
-    # loadRuckusTcl "$::DIR_PATH/ddr"
+    # Note: ddr/ is not loaded here.  A downstream project that uses the DDR
+    #       buffer loads it from its own ruckus.tcl (see Step 8)
 
 Reference: :repo:`hardware/XilinxKcu1500/ruckus.tcl`.
 
@@ -336,26 +336,28 @@ Boards with on-board DDR4 SDRAM or HBM can add a memory-backed DMA buffer
 between the application AXIS streams and the DMA engine.
 
 **DDR4 (MIG):** add ``hardware/<NewBoard>/ddr/`` containing the MIG IP
-``.xci``/``.dcp`` and the ``MigDmaBuffer.vhd`` wrapper.  Source the DDR
-subtree conditionally from ``hardware/<NewBoard>/ruckus.tcl`` when the
-downstream project opts in:
+``.xci``/``.dcp`` and the ``MigDmaBuffer.vhd`` wrapper, plus a ``ruckus.tcl``
+that loads them.  The board ``ruckus.tcl`` does not load ``ddr/``; a
+downstream project that uses the DDR buffer loads it from its own
+``ruckus.tcl``:
 
 .. code-block:: tcl
 
-    loadRuckusTcl "$::DIR_PATH/ddr"
+    loadRuckusTcl "$::env(TOP_DIR)/submodules/axi-pcie-core/hardware/<NewBoard>/ddr"
 
 Reference: :repo:`hardware/XilinxKcu1500/ddr/` shows the DDR4 path with MIG
 IP, multiple DIMM channels, and the ``MigDmaBuffer`` instantiation.
 
 **HBM:** add ``hardware/<NewBoard>/hbm/`` containing the HBM IP ``.xci`` and
 ``HbmDmaBuffer.vhd``.  Boards requiring HBM also typically require Vivado
-2024.2 due to HBM IP dependencies.
+2024.2 due to HBM IP dependencies.  The board ``ruckus.tcl`` loads the HBM
+sources itself with ``loadSource`` and ``loadIpCore``, as
+:repo:`hardware/XilinxVariumC1100/ruckus.tcl` does, so ``hbm/`` needs no
+``ruckus.tcl`` of its own.
 
 Reference: :repo:`hardware/XilinxVariumC1100/hbm/` shows the HBM path.
 
-In both cases, the downstream project includes the memory subtree by adding
-``loadRuckusTcl "$::DIR_PATH/<board>/ddr"`` (or ``hbm``) to its own
-``ruckus.tcl``; the buffer module is wired to the application AXIS interfaces
+In both cases the buffer module is wired to the application AXIS interfaces
 in the top-level wrapper, not inside ``<NewBoard>Core`` itself.
 
 See Also

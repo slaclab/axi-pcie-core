@@ -179,7 +179,7 @@ class AxiPcieCore(pr.Device):
                 ))
 
                 # Check for the SLAC GEN4 PGP Card
-                if (boardType == 'AbacoPc821'):
+                if (boardType == 'AbacoPc821Ku085') or (boardType == 'AbacoPc821Ku115'):
                     XIL_DEVICE_G = 'ULTRASCALE'
 
                 elif (boardType == 'AlphaDataKu3'):

@@ -329,7 +329,8 @@ class AxiPcieCore(pr.Device):
                 #   XilinxKcu116:    XilinxKcu116Core leaves the AxiPcieReg I2C ports unconnected
                 #   XilinxVcu128:    XilinxVcu128Core leaves the AxiPcieReg I2C ports unconnected
                 #   XilinxAlveoU280: Si570 and QSFP I2C are reachable only through the satellite controller
-                elif (boardType == 'XilinxKcu116') or (boardType == 'XilinxVcu128') or (boardType == 'XilinxAlveoU280'):
+                #   XilinxAlveoU50:  XilinxAlveoU50Core leaves the AxiPcieReg I2C ports unconnected
+                elif (boardType == 'XilinxKcu116') or (boardType == 'XilinxVcu128') or (boardType == 'XilinxAlveoU280') or (boardType == 'XilinxAlveoU50'):
                     XIL_DEVICE_G = 'ULTRASCALE_PLUS'
 
                 # SysMon Module

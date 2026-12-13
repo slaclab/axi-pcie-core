@@ -180,7 +180,7 @@ begin
             mAxisMasters    => mAxisMasters,
             mAxisSlaves     => mAxisSlaves,
             mAxisCtrl       => (others => AXI_STREAM_CTRL_UNUSED_C),
-            -- AXI Interfaces, 0 = Desc, 1-CHAN_COUNT_G = DMA
+            -- AXI Interfaces, 0 = Unused, 1-CHAN_COUNT_G = DMA
             axiReadMasters  => dmaReadMasters,
             axiReadSlaves   => dmaReadSlaves,
             axiWriteCtrl    => (others => AXI_CTRL_UNUSED_C),
@@ -188,13 +188,13 @@ begin
             axiWriteSlaves  => dmaWriteSlaves);
 
       ------------------------------------------------------------------------
-      -- axi[0].[read]  = DMA descriptor's AXI read
+      -- axi[0].[read]  = Unused (tied off inside AxiStreamDmaV2)
       -- axi[0].[write] = Outbound PIP interface
       -- axi[DMA_SIZE_G:1].[read/write] = Mapped to DMA_SIZE_G DMA lanes
       -- axi[DMA_SIZE_G+1].[read/write] = User General Purpose
       ------------------------------------------------------------------------
 
-      -- Map the DMA descriptor's AXI read
+      -- Map the unused DMA AXI read
       axiReadMasters(0) <= dmaReadMasters(0);
       dmaReadSlaves(0)  <= axiReadSlaves(0);
 

@@ -72,7 +72,7 @@ Generics
      - ``positive range 1 to 8``
      - ``1``
      - Number of DMA lanes.  Range 1 to 8 is bounded by the 10-port AXI
-       crossbar in ``AxiPcieCrossbar`` (1 descriptor port + up to 8 DMA
+       crossbar in ``AxiPcieCrossbar`` (1 PIP write port + up to 8 DMA
        lanes + 1 user GP port = 10).
    * - ``DMA_BURST_BYTES_G``
      - ``positive range 256 to 4096``
@@ -92,7 +92,7 @@ Generics
 maximum value of 8 is a hard constraint: the ``AxiPcieCrossbar`` wraps a
 pre-built Vivado AXI Interconnect DCP from
 ``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/`` that supports at most 10
-slave ports (1 descriptor + up to 8 DMA lanes + 1 user GP), leaving no
+slave ports (1 PIP write + up to 8 DMA lanes + 1 user GP), leaving no
 room for additional lanes beyond 8.
 
 The per-board ``AXI_PCIE_CONFIG_C`` constant (defined in
@@ -325,7 +325,7 @@ Generics
 entity boundary.  The maximum of 8 is imposed by
 ``AxiPcieCrossbar``, which wraps a pre-built Vivado AXI Interconnect DCP
 (``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/``) with a fixed
-10-slave-port topology: 1 descriptor + up to 8 DMA lanes + 1 user GP =
+10-slave-port topology: 1 PIP write + up to 8 DMA lanes + 1 user GP =
 10.  Instantiating more than 8 DMA lanes is not possible without a new
 DCP.  The descriptor engine (``surf.AxiStreamDmaV2``) supports host
 addresses up to 40 bits wide; the crossbar uses 64-bit addresses

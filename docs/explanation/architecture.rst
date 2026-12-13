@@ -47,7 +47,7 @@ are sourced from the ``XBAR_CONFIG_C`` constant in
       +--[0x0000_0000]  DMA control         (AxiStreamDmaV2 descriptor engine)
       +--[0x0001_0000]  PCIe PHY CSR        (per-board PHY status / config)
       +--[0x0002_0000]  AxiVersion          (build info, device DNA, ICAP)
-      +--[0x0002_4000]  Sysmon              (XADC: die temperature / voltage)
+      +--[0x0002_4000]  Sysmon              (SYSMON: die temperature / voltage)
       +--[0x0002_8000]  GPU async           (AxiGpuAsyncCore, appClk domain)
       +--[0x0003_0000]  BPI flash           (AxiMicronMt28ewReg, boot PROM)
       +--[0x0004_0000]  SPI flash 0         (AxiMicronN25QCore, chip-select 0)

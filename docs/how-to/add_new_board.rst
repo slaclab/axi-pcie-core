@@ -57,7 +57,9 @@ Step 2: Write ``<NewBoard>Core.vhd``
 ``<NewBoard>Core.vhd`` is the single instantiation point that downstream
 projects use.  It wires the PCIe PHY IP, the shared ``AxiPcieReg`` and
 ``AxiPcieDma`` modules, and all board I/O together.  Every ``*Core`` entity
-shares the same DMA and register port list; only board-specific I/O ports differ.
+shares the same DMA and register port list; the PIP and user general-purpose
+AXI4 ports are optional and only present on some boards (see
+:doc:`/reference/rtl_entities`), and board-specific I/O ports differ.
 
 See :repo:`hardware/XilinxKcu1500/rtl/XilinxKcu1500Core.vhd` for the full
 reference implementation.  The skeleton below shows the mandatory library

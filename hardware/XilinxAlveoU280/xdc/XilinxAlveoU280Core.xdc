@@ -125,7 +125,7 @@ set_property PACKAGE_PIN AR14 [get_ports {pciRefClkN[0]}]; # 100 MHz
 set_property PACKAGE_PIN AL15 [get_ports {pciRefClkP[1]}]; # 100 MHz
 set_property PACKAGE_PIN AL14 [get_ports {pciRefClkN[1]}]; # 100 MHz
 
-set_property -dict { PACKAGE_PIN BH26 IOSTANDARD POD12 } [get_ports {pciRstL}]
+set_property -dict { PACKAGE_PIN BH26 IOSTANDARD LVCMOS18 } [get_ports {pciRstL}]
 set_false_path -from [get_ports pciRstL]
 set_property PULLUP true [get_ports pciRstL]
 

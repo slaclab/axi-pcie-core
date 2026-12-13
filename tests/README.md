@@ -64,5 +64,5 @@ and the surf Python package, and is skipped when either is missing (the CI Pytho
 environment has no Rogue).
 
 ```bash
-PYTHONPATH=$PWD/python:<surf>/python python -m pytest -n 0 tests/python/test_CmsProxyRogue.py
+PYTHONPATH=$PWD/python:<surf>/python python -m pytest tests/python/test_CmsProxyRogue.py
 ```

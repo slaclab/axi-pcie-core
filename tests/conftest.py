@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import os
 
-import find_libpython
-from cocotb_tools import config
+# cocotb is optional: the Rogue tests in tests/python run without it
+try:
+    import find_libpython
+    from cocotb_tools import config
+except ImportError:
+    find_libpython = None
 
 
 def _export_gpi_users() -> None:
@@ -42,4 +46,5 @@ def _export_gpi_users() -> None:
     os.environ["GPI_USERS"] = f"{libpython};{config.pygpi_entry_point()}"
 
 
-_export_gpi_users()
+if find_libpython is not None:
+    _export_gpi_users()

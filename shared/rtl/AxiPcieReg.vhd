@@ -80,7 +80,7 @@ entity AxiPcieReg is
       appReadSlave        : in  AxiLiteReadSlaveType;
       appWriteMaster      : out AxiLiteWriteMasterType;
       appWriteSlave       : in  AxiLiteWriteSlaveType;
-      -- GPU AXI-Lite Interfaces [0x00028000:0x00028FFF] (appClk domain)
+      -- GPU AXI-Lite Interfaces [0x00028000:0x0002FFFF] (appClk domain)
       gpuReadMaster       : out AxiLiteReadMasterType;
       gpuReadSlave        : in  AxiLiteReadSlaveType  := AXI_LITE_READ_SLAVE_EMPTY_DECERR_C;
       gpuWriteMaster      : out AxiLiteWriteMasterType;

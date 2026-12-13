@@ -24,9 +24,13 @@ Concrete realisations are ``XilinxKcu1500Core``
 (:repo:`hardware/XilinxKcu1500/rtl/XilinxKcu1500Core.vhd`) and
 ``XilinxAlveoU200Core``
 (``hardware/XilinxAlveoU200/core/XilinxAlveoU200Core.vhd``), among others.
-All ``<Board>Core`` entities share the same logical port surface: DMA
-AXI-Stream arrays, PIP AXI4 write masters, application AXI-Lite master pair,
-and board-specific I/O; only the board I/O section differs between boards.
+All ``<Board>Core`` entities share the DMA ports (``dmaClk``, ``dmaRst``,
+``dmaBuffGrpPause``, the ``dmaObMasters``/``dmaIbMasters`` arrays) and the
+application and GPU AXI-Lite pairs.  The PIP AXI4 ports are absent on
+XilinxKcu105, XilinxKcu116, AlphaDataKu3 and AbacoPc821, and the user
+general-purpose AXI4 ports exist only on XilinxKcu1500, XilinxAlveoU55c and
+XilinxVariumC1100 (including its pcie-extended core).  Check the board's Core
+entity for its exact port list.
 See :doc:`/explanation/architecture` for the structural overview and
 :doc:`/explanation/board_support` for the board layering rationale.
 

@@ -64,8 +64,13 @@ are sourced from the ``XBAR_CONFIG_C`` constant in
 The four application region slaves (indices 11 to 14) are merged by a second
 AXI-Lite crossbar inside ``AxiPcieReg`` and exposed as a single
 ``appReadMaster`` / ``appWriteMaster`` pair that crosses to the application
-clock domain via ``surf.AxiLiteAsync``.  Unimplemented or unused crossbar
-slots respond with ``AXI_RESP_DECERR``.
+clock domain via ``surf.AxiLiteAsync``.  On hardware, BAR0 accesses always
+complete with an OKAY response: the AXI-to-AXI-Lite bridge is built with
+``EN_SLAVE_RESP_G => false``, and the crossbars return OKAY for addresses that
+match no slot.  Reads of unmapped addresses, and of slots whose device is not
+built (for example the PROM slots for another ``BOOT_PROM_G``, or Sysmon with
+``GEN_SYSMON_G = false``), return zero.  In Rogue simulation
+(``ROGUE_SIM_EN_G = true``), both return ``AXI_RESP_DECERR``.
 
 AXI-Stream DMA Channels
 -----------------------

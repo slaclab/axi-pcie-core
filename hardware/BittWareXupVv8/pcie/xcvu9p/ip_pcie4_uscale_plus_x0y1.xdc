@@ -58,8 +58,8 @@
 ###############################################################################
 #
 # Family              # virtexuplus
-# Part                # xcvu13p
-# Package             # figd2104
+# Part                # xcvu9p
+# Package             # fsgd2104
 # Speed grade         # -2
 # PCIe Block          # X0Y1
 # Xilinx BNo          # 0
@@ -73,9 +73,9 @@
 # PLL TYPE            # QPLL1
 # MSI-X TYPE          # HARD
 #
-# master_gt           # GTYE4_CHANNEL_X1Y31
+# master_gt           # GTYE4_CHANNEL_X0Y19
 # master_gt_quad_inx  # 3
-# master_gt_container # 31
+# master_gt_container # 4
 # gt_type             # gtye4
 #
 #
@@ -124,8 +124,8 @@
 #
 # Constraining GT TXOUTCLK to 500 MHz
 #create_clock -period 2.0 [get_pins -filter {REF_PIN_NAME=~TXOUTCLK} -of_objects [get_cells -hierarchical -filter { PRIMITIVE_TYPE =~ ADVANCED.GT.* }]]
-create_clock -period 2.0 -name pcieCoreClk [get_pins -filter {REF_PIN_NAME=~TXOUTCLK} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_channel_container[31].*gen_gtye4_channel_inst[3].GT*E4_CHANNEL_PRIM_INST}]]
-#create_generated_clock -source [get_ports sys_clk_gt] -multiply_by 5 -divide_by 1 [get_pins -filter {REF_PIN_NAME=~TXOUTCLK} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_channel_container[31].*gen_gtye4_channel_inst[3].GT*E4_CHANNEL_PRIM_INST}]]
+create_clock -period 2.0 -name pcieCoreClk [get_pins -filter {REF_PIN_NAME=~TXOUTCLK} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_channel_container[4].*gen_gtye4_channel_inst[3].GT*E4_CHANNEL_PRIM_INST}]]
+#create_generated_clock -source [get_ports sys_clk_gt] -multiply_by 5 -divide_by 1 [get_pins -filter {REF_PIN_NAME=~TXOUTCLK} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_channel_container[4].*gen_gtye4_channel_inst[3].GT*E4_CHANNEL_PRIM_INST}]]
 #
 # This is a slow running clock 1MHz drives small logic before perst only for delaying reference clock probation.
 create_clock -period 1000 -name pcieIntClk [get_pins gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/bufg_gt_intclk/O]
@@ -233,7 +233,7 @@ set_false_path -to [get_pins user_reset_reg/PRE]
 set_property CLOCK_DELAY_GROUP group_i0 [get_nets -of [get_pins gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/bufg_gt_coreclk/O]]
 set_property CLOCK_DELAY_GROUP group_i0 [get_nets -of [get_pins gt_top_i/diablo_gt.diablo_gt_phy_wrapper/phy_clk_i/bufg_gt_userclk/O]]
 #set_property CLOCK_DELAY_GROUP group_i0 [get_nets gt_top_i/diablo_gt.diablo_gt_phy_wrapper/txoutclk*]
-set_property CLOCK_DELAY_GROUP group_i0 [get_nets -of_objects [get_pins -hierarchical -filter {NAME =~ *gen_channel_container[31].*gen_gtye4_channel_inst[3].GT*E4_CHANNEL_PRIM_INST/TXOUTCLK}]]
+set_property CLOCK_DELAY_GROUP group_i0 [get_nets -of_objects [get_pins -hierarchical -filter {NAME =~ *gen_channel_container[4].*gen_gtye4_channel_inst[3].GT*E4_CHANNEL_PRIM_INST/TXOUTCLK}]]
 #
 #
 #

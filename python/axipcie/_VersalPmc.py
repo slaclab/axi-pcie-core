@@ -11,7 +11,7 @@
 #-----------------------------------------------------------------------------
 # Description:
 # Exposes the Versal PMC CRP/GPIO and OSPI-controller registers, plus a
-# WriteFirmwareDac() helper that programs a raw image into the OSPI flash
+# writeFirmwareDac() helper that programs a raw image into the OSPI flash
 # (MT35XU02G) through the direct-access (DAC) linear window at 0xC0000000.
 #
 # ADDRESS MODEL (important): on the V80 the kernel driver maps the card's BAR2
@@ -75,7 +75,7 @@ class VersalPmc(pr.Device):
         # -----------------------------------------------------------------
         # Exposed registers (manual poking / GUI).  Offsets are the raw Versal
         # physical addresses (this Device sits at the BAR2 base - see class
-        # docstring).  WriteFirmwareDac() issues raw 32-bit transactions keyed
+        # docstring).  writeFirmwareDac() issues raw 32-bit transactions keyed
         # off these same offsets (self.<Var>.offset) to mirror the .tcl's
         # independent mrd/mwr accesses and avoid block read-modify-write.
         # -----------------------------------------------------------------

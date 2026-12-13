@@ -62,7 +62,7 @@ entity XilinxKcu105Core is
       appReadSlave    : in  AxiLiteReadSlaveType  := AXI_LITE_READ_SLAVE_EMPTY_OK_C;
       appWriteMaster  : out AxiLiteWriteMasterType;
       appWriteSlave   : in  AxiLiteWriteSlaveType := AXI_LITE_WRITE_SLAVE_EMPTY_OK_C;
-      -- GPU AXI-Lite Interfaces [0x00028000:0x00028FFF] (appClk domain)
+      -- GPU AXI-Lite Interfaces [0x00028000:0x0002FFFF] (appClk domain)
       gpuReadMaster   : out AxiLiteReadMasterType;
       gpuReadSlave    : in  AxiLiteReadSlaveType  := AXI_LITE_READ_SLAVE_EMPTY_OK_C;
       gpuWriteMaster  : out AxiLiteWriteMasterType;

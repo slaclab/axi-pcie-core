@@ -30,9 +30,3 @@ loadConstraints                   -path "$::DIR_PATH/xdc/XilinxVcu128App.xdc"
 
 # Load the PCIe core
 loadRuckusTcl "$::DIR_PATH/${pcieType}"
-
-#######################################################################################
-# Note: The hardware/XilinxVcu128/ddr is not included in this ruckus.tcl.
-#       You can use your user ruckus.tcl script to load
-#       either of these "optional" modules into your firmware target
-#######################################################################################

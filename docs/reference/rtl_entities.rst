@@ -286,7 +286,7 @@ Generics
    * - ``SIMULATION_G``
      - ``boolean``
      - ``false``
-     - Enables simulation-mode timing relaxations in sub-components.
+     - Unused (no effect); retained for compatibility with existing generic maps.
    * - ``DMA_BURST_BYTES_G``
      - ``positive range 256 to 4096``
      - ``256``

@@ -45,15 +45,15 @@ Back-Pressure via tReady
 
 ``tReady`` is the AXI-Stream handshake signal asserted by a slave to accept a
 data beat from its upstream master.  When a downstream application sink
-de-asserts ``tReady`` it stalls ``AxiStreamDmaV2`` IB delivery on that lane,
-which in turn stalls ``AxiPcieDma``, and ultimately stalls PCIe completion
-scheduling for that DMA channel.  Conversely, when an application source has
-no data to send it simply de-asserts ``tValid``; this produces no OB beats and
+de-asserts ``tReady`` it stalls ``AxiStreamDmaV2`` OB delivery on that lane,
+which in turn stalls ``AxiPcieDma``, and the lane stops issuing PCIe read
+requests for that DMA channel.  Conversely, when an application source has
+no data to send it simply de-asserts ``tValid``; this produces no IB beats and
 does not affect other lanes.
 
 This is the canonical SLAC AXI-Stream back-pressure model: the FPGA
-application must keep its IB sink draining fast enough to absorb the expected
-PCIe throughput, or it must accept that the IB FIFO will fill and PCIe
+application must keep its OB sink draining fast enough to absorb the expected
+PCIe throughput, or it must accept that the OB FIFO will fill and PCIe
 transfers will stall on that lane.  Per-lane IB/OB traffic monitors (accessible
 at BAR0 offsets ``0x0006_0000`` and ``0x0006_8000``) can be used to observe
 stall conditions.

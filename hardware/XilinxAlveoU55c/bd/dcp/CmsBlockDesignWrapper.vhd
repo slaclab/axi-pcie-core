@@ -73,7 +73,7 @@ architecture mapping of CmsBlockDesignWrapper is
          hbm_temp_1_0            : in  std_logic_vector (6 downto 0);
          hbm_temp_2_0            : in  std_logic_vector (6 downto 0)
          );
-   end component CmsBlockDesign;
+   end component CmsBlockDesign_wrapper;
 
    signal cmsClk         : sl;
    signal cmsRst         : sl;

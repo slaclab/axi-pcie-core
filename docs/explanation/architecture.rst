@@ -73,9 +73,9 @@ AXI-Stream DMA Channels
 ``AxiPcieDma`` instantiates surf's ``AxiStreamDmaV2`` engine and
 ``AxiPcieCrossbar``.  ``AxiPcieCrossbar`` presents ``DMA_SIZE_G + 2`` AXI4
 slave ports feeding a single AXI4 master that connects to the PCIe PHY:
-one descriptor port, up to eight DMA lane ports, and one user general-purpose
-port.  Because the crossbar has a fixed budget of 10 slave ports, ``DMA_SIZE_G``
-is bounded to 8.
+one PIP write port (slot 0; its read side is unused), up to eight DMA lane
+ports, and one user general-purpose port.  Because the crossbar has a fixed
+budget of 10 slave ports, ``DMA_SIZE_G`` is bounded to 8.
 
 Each DMA lane exposes two AXI-Stream channels to the application:
 

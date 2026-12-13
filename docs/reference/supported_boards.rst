@@ -136,7 +136,8 @@ Notes
 * Vivado version requirements: Vivado 2020.1 or later is required for all boards except
   ``XilinxAlveoU55c`` and ``XilinxVariumC1100``, which require Vivado 2024.2 or later
   due to their CMS block-design and HBM IP dependencies. Similarly, ``XilinxAlveoV80``
-  requires Vivado 2025.2 or later. These are *minimum* versions enforced via
+  requires Vivado 2025.2 or later, and ``XilinxAlveoU50`` and ``AbacoPc821`` require
+  Vivado 2023.1 or later. These are *minimum* versions enforced via
   ``VersionCheck``: the 2020.1 floor in ``shared/ruckus.tcl`` and the higher
   per-board minimums in each board's own ``ruckus.tcl``; at SLAC the current tested
   production toolchain is Vivado 2025.2 (see :doc:`/tutorial/first_build`).

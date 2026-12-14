@@ -669,7 +669,7 @@ begin
          end if;
 
          -- Check for last index
-         if (r.wrMonIdx = r.writeCount) then
+         if (r.wrMonIdx >= r.writeCount) then  -- Using ">=" operator to catch changing writeCount middle of operation
             -- Reset the index
             v.wrMonIdx   := 0;
             -- Sample the counter's variable (not register) value
@@ -694,7 +694,7 @@ begin
          end if;
 
          -- Check for last index
-         if (r.rdMonIdx = r.readCount) then
+         if (r.rdMonIdx >= r.readCount) then  -- Using ">=" operator to catch changing readCount middle of operation
             -- Reset the index
             v.rdMonIdx   := 0;
             -- Sample the counter's variable (not register) value

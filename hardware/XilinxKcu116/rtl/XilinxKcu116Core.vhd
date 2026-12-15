@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 -- Company    : SLAC National Accelerator Laboratory
 -------------------------------------------------------------------------------
--- Description: AXI PCIe Core for Xilinx KCU11P board (PCIe GEN3 x 8 lanes)
+-- Description: AXI PCIe Core for Xilinx KCU116 board (PCIe GEN3 x 8 lanes)
 -- https://www.xilinx.com/products/boards-and-kits/kcu116.html
 -------------------------------------------------------------------------------
 -- This file is part of 'axi-pcie-core'.

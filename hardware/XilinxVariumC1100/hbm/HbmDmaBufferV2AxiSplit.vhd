@@ -24,7 +24,7 @@ entity HbmDmaBufferV2AxiSplit is
       TPD_G      : time := 1 ns;
       CH_INDEX_G : natural range 0 to 1);
    port (
-      -- AXI-Lite Interface (axilClk domain)
+      -- Clock and Reset (hbmClk domain)
       clk             : in  sl;
       rst             : in  sl;
       -- DMA 512b AXI Interface

@@ -601,7 +601,7 @@ begin
             -- AXI4 Configurations
             AXI_BASE_ADDR_G    => AXI_BASE_ADDR_C(i),
             AXI_CONFIG_G       => DMA_AXI_CONFIG_C,
-            BURST_BYTES_G      => 512,  -- HBM is 32B AXI3, 32B x 2^16 AXI3 burst length = 512B
+            BURST_BYTES_G      => 512,  -- HBM is 32B AXI3, 32B x 16 AXI3 burst length = 512B
             RD_PEND_THRESH_G   => 8*512)  -- HbmDmaBufferFifo configured for 8 acceptance on the read path
          port map (
             -- AXI4 Interface (axiClk domain)

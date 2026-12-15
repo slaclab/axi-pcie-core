@@ -423,7 +423,7 @@ begin
             -- AXI4 Configurations
             AXI_BASE_ADDR_G    => AXI_BASE_ADDR_C(i),
             AXI_CONFIG_G       => AXI_CONFIG_C,
-            BURST_BYTES_G      => 1024,  -- AXI is 64B AXI3, 64B x 2^16 AXI3 burst length = 1024B
+            BURST_BYTES_G      => 1024,  -- AXI is 64B AXI3, 64B x 16 AXI3 burst length = 1024B
             RD_PEND_THRESH_G   => 8*512)  -- Same as HbmDmaBuffer.vhd
          port map (
             -- AXI4 Interface (axiClk domain)
@@ -453,7 +453,7 @@ begin
             TPD_G      => TPD_G,
             CH_INDEX_G => i)
          port map (
-            -- AXI-Lite Interface (axilClk domain)
+            -- Clock and Reset (hbmClk domain)
             clk             => hbmClk,
             rst             => hbmRst(i),
             -- DMA 512b AXI Interface

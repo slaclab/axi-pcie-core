@@ -138,7 +138,7 @@ architecture mapping of XilinxKcu1500Core is
          dataSize    => 8,              -- in units of bits
          addrSize    => 8,              -- in units of bits
          endianness  => '0',            -- Little endian
-         repeatStart => '1'));          -- No repeat start
+         repeatStart => '1'));          -- Repeat Start
 
    signal dmaReadMaster  : AxiReadMasterType;
    signal dmaReadSlave   : AxiReadSlaveType;

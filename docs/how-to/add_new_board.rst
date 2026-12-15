@@ -209,8 +209,8 @@ Generate the PCIe endpoint IP from the Vivado IP catalog:
 * For **Versal** devices the PCIe endpoint comes from the CPM block design;
   see ``hardware/XilinxAlveoV80/bd/``.
 
-Once the IP is customised, the preferred delivery method is to **pre-compile it
-to a ``.dcp`` checkpoint** (see :doc:`/explanation/architecture` for rationale).
+Once the IP is customised, the preferred delivery method is to pre-compile it
+to a ``.dcp`` checkpoint (see :doc:`/explanation/architecture` for rationale).
 Commit the ``.dcp`` and ``.xci`` together in
 ``hardware/<NewBoard>/pcie/ip/``.
 
@@ -227,13 +227,13 @@ Step 5: Add ``.xdc`` constraints
 
 Two kinds of constraint files are typically needed:
 
-1. **``xdc/<NewBoard>Core.xdc``**: pin-location assignments for PCIe lanes,
+1. ``xdc/<NewBoard>Core.xdc``: pin-location assignments for PCIe lanes,
    reference-clock differential pairs, and board-specific I/O (I2C, QSFP
    control, flash chip-select).  Also include ``set_false_path`` or
    ``set_max_delay -datapath_only`` entries for user-defined
    clock-domain-crossing paths.
 
-2. **``pcie/ip/*.xdc``**: IP constraints exported from the PCIe IP
+2. ``pcie/ip/*.xdc``: IP constraints exported from the PCIe IP
    (UltraScale: one ``<NewBoard>PciePhy.xdc``; UltraScale+: the
    ``ip_pcie4*_uscale_plus*_<loc>.xdc``, ``*_ip_gt.xdc`` and ``*_ip_late.xdc``
    set).  An out-of-context ``.dcp`` carries only in-context boundary

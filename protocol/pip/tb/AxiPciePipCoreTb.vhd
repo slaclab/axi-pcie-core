@@ -27,6 +27,8 @@ use surf.SsiPkg.all;
 library ruckus;
 use ruckus.BuildInfoPkg.all;
 
+library axi_pcie_core;
+
 entity AxiPciePipCoreTb is end AxiPciePipCoreTb;
 
 architecture testbed of AxiPciePipCoreTb is

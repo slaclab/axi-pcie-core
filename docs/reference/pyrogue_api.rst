@@ -395,7 +395,7 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
    * - ``WriteCount``
      - ``0x08 [9:0]``
      - RO
-     - Number of active write buffers; kernel-managed
+     - Zero-based index of the last active write buffer (buffer count minus 1); kernel-managed
    * - ``WriteEnable``
      - ``0x08 [15]``
      - RO
@@ -403,7 +403,7 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
    * - ``ReadCount``
      - ``0x08 [25:16]``
      - RO
-     - Number of active read buffers; kernel-managed
+     - Zero-based index of the last active read buffer (buffer count minus 1); kernel-managed
    * - ``ReadEnable``
      - ``0x08 [31]``
      - RO

@@ -156,7 +156,7 @@ jobs:
           Version: ${VERSION_CLEAN#v}
           Architecture: amd64
           Maintainer: Benjamin Mencer <bmencer@slac.stanford.edu>
-          Description: FPGA PCIe Reprogramming tool (20.04 build, 22.04 compatible)
+          Description: FPGA PCIe Reprogramming tool (self-contained conda environment)
           EOF
 
           # 6. Create Post-Install Script

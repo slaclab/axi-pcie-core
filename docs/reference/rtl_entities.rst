@@ -89,7 +89,10 @@ Generics
    * - ``DATAGPU_EN_G``
      - ``boolean``
      - ``false``
-     - Enables the GPU-Direct async data path (``AxiGpuAsyncCore``).
+     - Sets the ``DataGpuEn`` status bit (``PcieAxiVersion`` ``0x428`` bit 0).  No
+       effect on synthesized logic: the application instantiates
+       ``AxiPcieGpuAsyncCore`` and sets this ``true``; the ``datadev`` driver
+       skips GPU-Direct init unless the bit is ``'1'``.
 
 ``DMA_SIZE_G`` sets the width of the DMA stream arrays ``dmaObMasters``,
 ``dmaObSlaves``, ``dmaIbMasters``, ``dmaIbSlaves`` at the top level.  The

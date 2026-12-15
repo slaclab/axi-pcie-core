@@ -277,10 +277,12 @@ offset ``0x400`` and above.
 Application Regions
 -------------------
 
-The four application-region crossbar slaves are defined in
-:repo:`shared/rtl/AxiPcieCommonPkg.vhd` (``APP_BAR0_XBAR_CONFIG_C``) and
-indexed as ``APP1_INDEX_C`` through ``APP4_INDEX_C`` (the
-``APP_INDEX_C``-series) in ``shared/rtl/AxiPcieReg.vhd``.  Their BAR0 base addresses are:
+The four application-region crossbar slaves are indexed as ``APP1_INDEX_C``
+through ``APP4_INDEX_C`` and defined by ``XBAR_CONFIG_C`` in
+:repo:`shared/rtl/AxiPcieReg.vhd`.  The same windows are mirrored by
+``APP_BAR0_XBAR_CONFIG_C`` in :repo:`shared/rtl/AxiPcieCommonPkg.vhd` for
+applications that decode them again on the ``appClk`` side; the core itself
+does not use that constant.  Their BAR0 base addresses are:
 
 - ``APP1_INDEX_C``: ``0x100000`` (1 MB window, 20-bit address space)
 - ``APP2_INDEX_C``: ``0x200000`` (2 MB window, 21-bit address space)

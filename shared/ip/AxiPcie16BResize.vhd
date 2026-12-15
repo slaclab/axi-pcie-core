@@ -125,7 +125,7 @@ architecture mapping of AxiPcie16BResize is
 begin
 
    assert ((AXI_DMA_CONFIG_G.DATA_BYTES_C = 16) or (AXI_DMA_CONFIG_G.DATA_BYTES_C = 8))
-      report "AxiPcieDma: AXI STREAM DMA must have a byte width of [16,8]" severity failure;
+      report "AxiPcie16BResize: AXI STREAM DMA must have a byte width of [16,8]" severity failure;
 
    axiRstL <= not(axiRst);
 

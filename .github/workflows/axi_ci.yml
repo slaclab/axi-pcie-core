@@ -162,7 +162,7 @@ jobs:
           # 6. Create Post-Install Script
           cat <<EOF > $STAGE_DIR/DEBIAN/postinst
           #!/bin/bash
-          $INSTALL_PATH/env/bin/python -m conda_unpack
+          $INSTALL_PATH/env/bin/python $INSTALL_PATH/env/bin/conda-unpack
           exit 0
           EOF
           chmod 755 $STAGE_DIR/DEBIAN/postinst

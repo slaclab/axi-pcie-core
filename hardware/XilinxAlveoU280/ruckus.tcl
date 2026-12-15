@@ -8,13 +8,12 @@ loadRuckusTcl "$::DIR_PATH/../../shared"
 set_property target_language Verilog [current_project]
 
 # Check for valid FPGA part number
-# Note: The XCU280 part was removed from Vivado (2024.1+). The U280 and U55C
-#       share the same die (JTAG IDCODE) and FSVH2892 package, so the U280
-#       builds use the xcu55c part. The au280 board part cannot be set because
-#       it forces the project part back to XCU280.
-if { $::env(PRJ_PART) != "xcu55c-fsvh2892-2L-e" } {
-   puts "\n\nERROR: PRJ_PART was not defined as xcu55c-fsvh2892-2L-e in the Makefile\n\n"; exit -1
+if { $::env(PRJ_PART) != "XCU280-FSVH2892-2L-E" } {
+   puts "\n\nERROR: PRJ_PART was not defined as XCU280-FSVH2892-2L-E in the Makefile\n\n"; exit -1
 }
+
+# Set the board part
+set_property board_part xilinx.com:au280:part0:1.1 [current_project]
 
 # Check which type of PCIe build to generate
 if { [info exists ::env(BUILD_PCIE_GEN4)] != 1 || $::env(BUILD_PCIE_GEN4) == 0 } {

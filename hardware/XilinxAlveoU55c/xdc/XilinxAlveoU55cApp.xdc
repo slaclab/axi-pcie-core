@@ -39,7 +39,7 @@ set_property PACKAGE_PIN AB51 [get_ports { qsfp0RxP[3] }]
 set_property PACKAGE_PIN AB52 [get_ports { qsfp0RxN[3] }]
 
 ##########################################
-# QSFP[0] - QSFP28 MGTY Interface QUAD 131
+# QSFP[1] - QSFP28 MGTY Interface QUAD 131
 ##########################################
 
 set_property PACKAGE_PIN AB42 [get_ports { qsfp1RefClkP }]

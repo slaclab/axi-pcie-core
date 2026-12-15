@@ -109,7 +109,7 @@ set_property PACKAGE_PIN AF8 [get_ports {pciRefClkN[0]}]; # 100 MHz
 set_property PACKAGE_PIN AB9 [get_ports {pciRefClkP[1]}]; # 100 MHz
 set_property PACKAGE_PIN AB8 [get_ports {pciRefClkN[1]}]; # 100 MHz
 
-set_property -dict { PACKAGE_PIN AW27 IOSTANDARD POD12 } [get_ports {pciRstL}]
+set_property -dict { PACKAGE_PIN AW27 IOSTANDARD LVCMOS18 } [get_ports {pciRstL}]
 set_false_path -from [get_ports pciRstL]
 set_property PULLUP true [get_ports pciRstL]
 

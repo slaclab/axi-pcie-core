@@ -24,9 +24,13 @@ Concrete realisations are ``XilinxKcu1500Core``
 (:repo:`hardware/XilinxKcu1500/rtl/XilinxKcu1500Core.vhd`) and
 ``XilinxAlveoU200Core``
 (``hardware/XilinxAlveoU200/core/XilinxAlveoU200Core.vhd``), among others.
-All ``<Board>Core`` entities share the same logical port surface: DMA
-AXI-Stream arrays, PIP AXI4 write masters, application AXI-Lite master pair,
-and board-specific I/O; only the board I/O section differs between boards.
+All ``<Board>Core`` entities share the DMA ports (``dmaClk``, ``dmaRst``,
+``dmaBuffGrpPause``, the ``dmaObMasters``/``dmaIbMasters`` arrays) and the
+application and GPU AXI-Lite pairs.  The PIP AXI4 ports are absent on
+XilinxKcu105, XilinxKcu116, AlphaDataKu3 and AbacoPc821, and the user
+general-purpose AXI4 ports exist only on XilinxKcu1500, XilinxAlveoU55c and
+XilinxVariumC1100 (including its pcie-extended core).  Check the board's Core
+entity for its exact port list.
 See :doc:`/explanation/architecture` for the structural overview and
 :doc:`/explanation/board_support` for the board layering rationale.
 
@@ -72,7 +76,7 @@ Generics
      - ``positive range 1 to 8``
      - ``1``
      - Number of DMA lanes.  Range 1 to 8 is bounded by the 10-port AXI
-       crossbar in ``AxiPcieCrossbar`` (1 descriptor port + up to 8 DMA
+       crossbar in ``AxiPcieCrossbar`` (1 PIP write port + up to 8 DMA
        lanes + 1 user GP port = 10).
    * - ``DMA_BURST_BYTES_G``
      - ``positive range 256 to 4096``
@@ -92,7 +96,7 @@ Generics
 maximum value of 8 is a hard constraint: the ``AxiPcieCrossbar`` wraps a
 pre-built Vivado AXI Interconnect DCP from
 ``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/`` that supports at most 10
-slave ports (1 descriptor + up to 8 DMA lanes + 1 user GP), leaving no
+slave ports (1 PIP write + up to 8 DMA lanes + 1 user GP), leaving no
 room for additional lanes beyond 8.
 
 The per-board ``AXI_PCIE_CONFIG_C`` constant (defined in
@@ -126,26 +130,26 @@ Ports
      - out
      - ``slv(7 downto 0)``
      - Per-group buffer-full pause signals from the DMA engine.
-   * - **DMA Streams (Outbound, FPGA to Host)**
+   * - **DMA Streams (Outbound, Host to FPGA)**
      -
      -
      -
    * - ``dmaObMasters``
      - out
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Outbound DMA stream masters (FPGA application to host).
+     - Outbound DMA stream masters (host to FPGA application).
    * - ``dmaObSlaves``
      - in
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``
      - Outbound DMA stream flow-control slaves.
-   * - **DMA Streams (Inbound, Host to FPGA)**
+   * - **DMA Streams (Inbound, FPGA to Host)**
      -
      -
      -
    * - ``dmaIbMasters``
      - in
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Inbound DMA stream masters (host to FPGA application).
+     - Inbound DMA stream masters (FPGA application to host).
    * - ``dmaIbSlaves``
      - out
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``
@@ -286,7 +290,7 @@ Generics
    * - ``SIMULATION_G``
      - ``boolean``
      - ``false``
-     - Enables simulation-mode timing relaxations in sub-components.
+     - Unused (no effect); retained for compatibility with existing generic maps.
    * - ``DMA_BURST_BYTES_G``
      - ``positive range 256 to 4096``
      - ``256``
@@ -325,7 +329,7 @@ Generics
 entity boundary.  The maximum of 8 is imposed by
 ``AxiPcieCrossbar``, which wraps a pre-built Vivado AXI Interconnect DCP
 (``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/``) with a fixed
-10-slave-port topology: 1 descriptor + up to 8 DMA lanes + 1 user GP =
+10-slave-port topology: 1 PIP write + up to 8 DMA lanes + 1 user GP =
 10.  Instantiating more than 8 DMA lanes is not possible without a new
 DCP.  The descriptor engine (``surf.AxiStreamDmaV2``) supports host
 addresses up to 40 bits wide; the crossbar uses 64-bit addresses
@@ -446,7 +450,7 @@ Ports
    * - ``dmaObMasters``
      - out
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Outbound DMA stream masters (FPGA to host).
+     - Outbound DMA stream masters (host to FPGA).
    * - ``dmaObSlaves``
      - in
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``
@@ -454,7 +458,7 @@ Ports
    * - ``dmaIbMasters``
      - in
      - ``AxiStreamMasterArray(DMA_SIZE_G-1 downto 0)``
-     - Inbound DMA stream masters (host to FPGA).
+     - Inbound DMA stream masters (FPGA to host).
    * - ``dmaIbSlaves``
      - out
      - ``AxiStreamSlaveArray(DMA_SIZE_G-1 downto 0)``

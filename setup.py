@@ -17,6 +17,6 @@ setup (
    version=ver,
    packages=['axipcie', ],
    package_dir={'':'python'},
-   scripts=['scripts/updatePcieFpga']
+   scripts=['scripts/updatePcieFpga', 'scripts/rescanPcieFpga.sh']
 )
 

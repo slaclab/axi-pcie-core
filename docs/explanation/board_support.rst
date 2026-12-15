@@ -51,8 +51,10 @@ The build system chains from the downstream project inward through four levels:
    surf ≥ v2.77.0, verifies Vivado version ≥ 2020.1, then loads all of ``shared/rtl/``
    and ``shared/ip/`` into the ``axi_pcie_core`` VHDL library.
 4. The board ``ruckus.tcl`` loads its own ``rtl/`` sources, the PCIe PHY ``.dcp``,
-   the ``.xdc`` constraints, and (conditionally) the ``ddr/`` or ``hbm/`` subtree
-   depending on the board's optional memory configuration.
+   and the ``.xdc`` constraints.  ``XilinxVariumC1100`` also loads its ``hbm/``
+   sources there.  A board's ``ddr/`` subtree is optional and is not loaded by the
+   board ``ruckus.tcl``: a downstream project that uses it loads it from its own
+   ``ruckus.tcl``.
 
 Some boards impose additional constraints.  ``XilinxAlveoU55c``, for example, requires
 Vivado 2024.2 and sources a block-design subtree (``bd/``) immediately after loading

@@ -19,39 +19,41 @@ Each lane contains a dedicated IB FIFO (FPGA application → host) and a
 dedicated OB FIFO (host → FPGA application).  The number of lanes is set by
 the ``DMA_SIZE_G`` generic (maximum 8), which is bounded by the
 ``AxiPcieCrossbar`` slave-port budget: the crossbar provides 10 AXI4 slave
-ports: one descriptor port, up to eight DMA lane ports, and one user
-general-purpose port.
+ports: one PIP write port (slot 0; its read side is unused), up to eight DMA
+lane ports, and one user general-purpose port.
 
 Descriptor Rings
 ----------------
 
-Each ``AxiStreamDmaV2`` lane uses a descriptor ring: a host-resident circular
-buffer whose entries each point to a host DMA buffer (physical address + byte
-count).  The DMA engine fetches descriptors from the ring over PCIe using the
-descriptor AXI4 slave port on ``AxiPcieCrossbar``.  After the transfer
-completes, the engine writes a completion status word back to the descriptor
-entry, signalling the driver that the buffer is ready.
+The driver hands free host DMA buffers to ``AxiStreamDmaV2`` by writing
+descriptors (buffer physical address + buffer ID) into the engine's on-chip
+descriptor FIFOs through the BAR0 DMA registers (``0x0000_0000``); the engine
+does not fetch descriptors over PCIe.  After a transfer completes, the engine
+writes a completion record into a host-resident return ring through that
+lane's AXI4 write port on ``AxiPcieCrossbar``, signalling the driver that the
+buffer is ready.
 
-The descriptor address space is at most 40 bits wide, even though the internal
-AXI4 bus uses 64-bit addresses (``ADDR_WIDTH_C = 64`` in ``AXI_PCIE_CONFIG_C``).
-This 40-bit limit is an architectural constraint of ``AxiStreamDmaV2``;
-software must ensure descriptor ring memory is allocated within the low 1 TB
-of host physical address space.
+DMA buffer addresses are limited to 40 bits (``AxiStreamDmaV2Desc`` packs them
+into ``address(39:4)``), even though the internal AXI4 bus uses 64-bit
+addresses (``ADDR_WIDTH_C = 64`` in ``AXI_PCIE_CONFIG_C``).  The ``datadev``
+driver sets its streaming and coherent DMA masks from the address width
+reported in DMA register 0x034, so all DMA memory lands in the low 1 TB of
+host physical address space.
 
 Back-Pressure via tReady
 ------------------------
 
 ``tReady`` is the AXI-Stream handshake signal asserted by a slave to accept a
 data beat from its upstream master.  When a downstream application sink
-de-asserts ``tReady`` it stalls ``AxiStreamDmaV2`` IB delivery on that lane,
-which in turn stalls ``AxiPcieDma``, and ultimately stalls PCIe completion
-scheduling for that DMA channel.  Conversely, when an application source has
-no data to send it simply de-asserts ``tValid``; this produces no OB beats and
+de-asserts ``tReady`` it stalls ``AxiStreamDmaV2`` OB delivery on that lane,
+which in turn stalls ``AxiPcieDma``, and the lane stops issuing PCIe read
+requests for that DMA channel.  Conversely, when an application source has
+no data to send it simply de-asserts ``tValid``; this produces no IB beats and
 does not affect other lanes.
 
 This is the canonical SLAC AXI-Stream back-pressure model: the FPGA
-application must keep its IB sink draining fast enough to absorb the expected
-PCIe throughput, or it must accept that the IB FIFO will fill and PCIe
+application must keep its OB sink draining fast enough to absorb the expected
+PCIe throughput, or it must accept that the OB FIFO will fill and PCIe
 transfers will stall on that lane.  Per-lane IB/OB traffic monitors (accessible
 at BAR0 offsets ``0x0006_0000`` and ``0x0006_8000``) can be used to observe
 stall conditions.
@@ -89,19 +91,19 @@ the host depends on the PCIe PHY family:
   CPM5 configuration register writes at start-up.)
 
 The host-side ``datadev`` kernel driver (``aes-stream-drivers``) services the
-interrupt: it reads the completion status words from the descriptor ring,
-recycles completed descriptors, and wakes the userspace readers (for example
-``rogue.hardware.axi.AxiStreamDma``) waiting on the device node.
+interrupt: it reads the completion records from the return rings, writes
+free buffers back into the descriptor FIFOs, and wakes the userspace readers
+(for example ``rogue.hardware.axi.AxiStreamDma``) waiting on the device node.
 
 End-to-End Data-Flow Diagram
 ----------------------------
 
 The diagram below traces both the IB path (FPGA application → host) and the
-OB path (host → FPGA application), including the descriptor and IRQ paths:
+OB path (host → FPGA application), including the return-ring and IRQ paths:
 
 .. code-block:: text
 
-    Host (DMA buffers + descriptor ring in host physical memory)
+    Host (DMA buffers + return rings in host physical memory)
       |
       |  PCIe lanes (Gen3 x16 or Gen4 x8, board-dependent)
       |
@@ -114,7 +116,7 @@ OB path (host → FPGA application), including the descriptor and IRQ paths:
     AxiPcieReg                           AxiPcieDma
     (AXI4 to AXI-Lite bridge and BAR0      |
      crossbar: DMA control, PHY,           +--- AxiPcieCrossbar (DMA_SIZE_G + 2 slaves -> 1 master)
-     AxiVersion, SysMon, PROM, I2C,        |      slot 0 = descriptor read / PIP write
+     AxiVersion, SysMon, PROM, I2C,        |      slot 0 = PIP write (read side unused)
      GPU, application)                     |      slots 1..DMA_SIZE_G = DMA lanes
                                            |      slot DMA_SIZE_G+1 = user AXI4 port
                                            |
@@ -132,8 +134,8 @@ OB path (host → FPGA application), including the descriptor and IRQ paths:
                +--- ...
                +--- OB FIFO N --> dmaObMasters[N]  -> application lane N
                |
-               |  Descriptor path (one AXI4 slave port on AxiPcieCrossbar)
-               +--- descriptor read/write <-> host descriptor ring (<=40-bit addr)
+               |  Return-ring path (completion writes on the DMA lane slots)
+               +--- completion records --> host return rings
                |
                |  IRQ path
                +--- dmaIrq -> AxiPcieUltrascalePlusIrqFsm -> usrIrqReq (UltraScale+)

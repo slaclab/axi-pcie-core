@@ -354,13 +354,16 @@ if __name__ == "__main__":
             # This usually puts the newest images first
             imgLst = odict(reversed(sorted(imgLst.items())))
             ent = promptForImageNumber(imgLst)
-            if ent is not None:
-                # Check if firmware matches curImageName
-                newImageName = os.path.basename(ent[0])
-                if not newImageName.startswith(curImageName):
-                    resp = str(input('Selected image does not match current image {}.\nAre you sure? (y/n): '.format(curImageName)))
-                    if resp != "y":
-                        ent = promptForImageNumber(imgLst)
+            # Check every selection against curImageName until it matches, is confirmed, or is Exit
+            while (ent is not None) and not os.path.basename(ent[0]).startswith(curImageName):
+                resp = str(input('Selected image does not match current image {}.\nAre you sure? (y/n): '.format(curImageName)))
+                if resp == "y":
+                    break
+                ent = promptForImageNumber(imgLst)
+
+            if ent is None:
+                print('\nNo image selected, PROM not reprogrammed')
+                sys.exit(0)
 
             if ent is not None:
                 if (promType == 'SPIx8'):

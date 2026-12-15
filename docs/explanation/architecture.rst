@@ -47,7 +47,7 @@ are sourced from the ``XBAR_CONFIG_C`` constant in
       +--[0x0000_0000]  DMA control         (AxiStreamDmaV2 descriptor engine)
       +--[0x0001_0000]  PCIe PHY CSR        (per-board PHY status / config)
       +--[0x0002_0000]  AxiVersion          (build info, device DNA, ICAP)
-      +--[0x0002_4000]  Sysmon              (XADC: die temperature / voltage)
+      +--[0x0002_4000]  Sysmon              (SYSMON: die temperature / voltage)
       +--[0x0002_8000]  GPU async           (AxiGpuAsyncCore, appClk domain)
       +--[0x0003_0000]  BPI flash           (AxiMicronMt28ewReg, boot PROM)
       +--[0x0004_0000]  SPI flash 0         (AxiMicronN25QCore, chip-select 0)
@@ -64,8 +64,13 @@ are sourced from the ``XBAR_CONFIG_C`` constant in
 The four application region slaves (indices 11 to 14) are merged by a second
 AXI-Lite crossbar inside ``AxiPcieReg`` and exposed as a single
 ``appReadMaster`` / ``appWriteMaster`` pair that crosses to the application
-clock domain via ``surf.AxiLiteAsync``.  Unimplemented or unused crossbar
-slots respond with ``AXI_RESP_DECERR``.
+clock domain via ``surf.AxiLiteAsync``.  On hardware, BAR0 accesses always
+complete with an OKAY response: the AXI-to-AXI-Lite bridge is built with
+``EN_SLAVE_RESP_G => false``, and the crossbars return OKAY for addresses that
+match no slot.  Reads of unmapped addresses, and of slots whose device is not
+built (for example the PROM slots for another ``BOOT_PROM_G``, or Sysmon with
+``GEN_SYSMON_G = false``), return zero.  In Rogue simulation
+(``ROGUE_SIM_EN_G = true``), both return ``AXI_RESP_DECERR``.
 
 AXI-Stream DMA Channels
 -----------------------
@@ -73,9 +78,9 @@ AXI-Stream DMA Channels
 ``AxiPcieDma`` instantiates surf's ``AxiStreamDmaV2`` engine and
 ``AxiPcieCrossbar``.  ``AxiPcieCrossbar`` presents ``DMA_SIZE_G + 2`` AXI4
 slave ports feeding a single AXI4 master that connects to the PCIe PHY:
-one descriptor port, up to eight DMA lane ports, and one user general-purpose
-port.  Because the crossbar has a fixed budget of 10 slave ports, ``DMA_SIZE_G``
-is bounded to 8.
+one PIP write port (slot 0; its read side is unused), up to eight DMA lane
+ports, and one user general-purpose port.  Because the crossbar has a fixed
+budget of 10 slave ports, ``DMA_SIZE_G`` is bounded to 8.
 
 Each DMA lane exposes two AXI-Stream channels to the application:
 

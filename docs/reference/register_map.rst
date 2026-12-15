@@ -37,8 +37,10 @@ See :doc:`/explanation/architecture` for the BAR0 crossbar diagram.
        See the ``PcieAxiVersion Registers`` section below.
    * - 3 (``SYSMON_INDEX_C``)
      - ``0x24000``
-     - Sysmon (XADC)
-     - ``surf.AxiSysMonUltraScale``: die temperature and voltage ADC.
+     - Sysmon
+     - ``axi_pcie_core.Sysmon`` (``SystemManagementCore`` IP, UltraScale
+       SYSMON): die temperature and voltage ADC.  Python driver
+       ``surf.xilinx.AxiSysMonUltraScale``.
    * - 4 (``GPU_INDEX_C``)
      - ``0x28000``
      - GPU async control
@@ -101,8 +103,6 @@ See :doc:`/explanation/architecture` for the BAR0 crossbar diagram.
      - ``0x800000``
      - App region 4
      - Application AXI-Lite slave, appClk domain, 8 MB window.
-
-.. _application-regions:
 
 PcieAxiVersion Registers
 ------------------------
@@ -271,6 +271,8 @@ offset ``0x400`` and above.
      - RO
      - BAR0 crossbar mapping version, currently ``0x00000001``.
        Incremented whenever the mapping in ``AxiPcieReg`` changes.
+
+.. _application-regions:
 
 Application Regions
 -------------------

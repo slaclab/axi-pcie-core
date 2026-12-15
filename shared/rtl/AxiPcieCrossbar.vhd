@@ -52,9 +52,9 @@ architecture mapping of AxiPcieCrossbar is
 
 begin
 
-   -------------------------------------------------------------------------------
-   -- No resizing required for AXI DMA read descriptor path and the PIP write path
-   -------------------------------------------------------------------------------
+   ---------------------------------------------------------------------------
+   -- No resizing required for the PIP write path (slot 0 read side is unused)
+   ---------------------------------------------------------------------------
    axiWriteMasters(0) <= sAxiWriteMasters(0);
    sAxiWriteSlaves(0) <= axiWriteSlaves(0);
    axiReadMasters(0)  <= sAxiReadMasters(0);

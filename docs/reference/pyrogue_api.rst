@@ -285,7 +285,7 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``AXI_PCIE_CONFIG_C_DATA_BYTES_C``
      - ``0x41C [23:16]``
      - RO
-     - AXI data bus width in bytes (32 for 256-bit bus)
+     - AXI data bus width in bytes (32 = 256-bit, 64 = 512-bit; board-dependent)
    * - ``AppClkFreq``
      - ``0x420``
      - RO

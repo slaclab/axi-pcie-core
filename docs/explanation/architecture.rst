@@ -40,7 +40,7 @@ are sourced from the ``XBAR_CONFIG_C`` constant in
 .. code-block:: text
 
     Host
-      |  BAR0 (AXI4, 256-bit, 64-bit addr)
+      |  BAR0 (AXI4, 256- or 512-bit per DATA_BYTES_C, 64-bit addr)
       v
     AxiPcieReg  (AXI4 -> AXI-Lite bridge, 15-slave crossbar)
       |
@@ -97,8 +97,10 @@ described in the ``PCIe DMA Model`` page.
 Board Abstraction: AxiPciePkg and AxiPcieSharedPkg
 ---------------------------------------------------
 
-``AxiPciePkg.vhd`` (one per board, under ``hardware/<board>/rtl/``) defines
-two compile-time constants that the entire shared RTL parameterizes off:
+``AxiPciePkg.vhd`` (one per board or FPGA part, under
+``hardware/<board>/rtl/``, ``core/`` or ``misc/`` depending on the board;
+``XilinxVariumC1100`` reuses the U55c package) defines two compile-time
+constants that the entire shared RTL parameterizes off:
 
 * ``DMA_CLK_FREQ_C``: the system clock frequency in Hz (250.0E+6 = 250 MHz
   on all current boards).

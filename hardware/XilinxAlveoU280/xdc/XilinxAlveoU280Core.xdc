@@ -14,26 +14,26 @@ set_property USER_SLR_ASSIGNMENT SLR0 [get_cells {U_Core}]
 # System #
 ##########
 
-set_property -dict { PACKAGE_PIN G30 IOSTANDARD DIFF_SSTL12 } [get_ports { userClkP }]; # 156.25 MHz
-set_property -dict { PACKAGE_PIN F30 IOSTANDARD DIFF_SSTL12 } [get_ports { userClkN }]; # 156.25 MHz
+set_property -dict { PACKAGE_PIN G30 IOSTANDARD LVDS } [get_ports { userClkP }]; # 156.25 MHz
+set_property -dict { PACKAGE_PIN F30 IOSTANDARD LVDS } [get_ports { userClkN }]; # 156.25 MHz
 
 ##########################################
 # QSFP[0] ports located in the core area #
 ##########################################
 
-set_property -dict { PACKAGE_PIN B30 IOSTANDARD LVCMOS12 } [get_ports { qsfpRstL[0] }];
-set_property -dict { PACKAGE_PIN C29 IOSTANDARD LVCMOS12 } [get_ports { qsfpLpMode[0] }];
-set_property -dict { PACKAGE_PIN A33 IOSTANDARD LVCMOS12 } [get_ports { qsfpModPrsL[0] }];
-set_property -dict { PACKAGE_PIN A31 IOSTANDARD LVCMOS12 } [get_ports { qsfpModSelL[0] }];
+set_property -dict { PACKAGE_PIN B30 IOSTANDARD LVCMOS18 } [get_ports { qsfpRstL[0] }];
+set_property -dict { PACKAGE_PIN C29 IOSTANDARD LVCMOS18 } [get_ports { qsfpLpMode[0] }];
+set_property -dict { PACKAGE_PIN A33 IOSTANDARD LVCMOS18 } [get_ports { qsfpModPrsL[0] }];
+set_property -dict { PACKAGE_PIN A31 IOSTANDARD LVCMOS18 } [get_ports { qsfpModSelL[0] }];
 
 ##########################################
 # QSFP[1] ports located in the core area #
 ##########################################
 
-set_property -dict { PACKAGE_PIN E33 IOSTANDARD LVCMOS12 } [get_ports { qsfpRstL[1] }];
-set_property -dict { PACKAGE_PIN F29 IOSTANDARD LVCMOS12 } [get_ports { qsfpLpMode[1] }];
-set_property -dict { PACKAGE_PIN F33 IOSTANDARD LVCMOS12 } [get_ports { qsfpModPrsL[1] }];
-set_property -dict { PACKAGE_PIN D30 IOSTANDARD LVCMOS12 } [get_ports { qsfpModSelL[1] }];
+set_property -dict { PACKAGE_PIN E33 IOSTANDARD LVCMOS18 } [get_ports { qsfpRstL[1] }];
+set_property -dict { PACKAGE_PIN F29 IOSTANDARD LVCMOS18 } [get_ports { qsfpLpMode[1] }];
+set_property -dict { PACKAGE_PIN F33 IOSTANDARD LVCMOS18 } [get_ports { qsfpModPrsL[1] }];
+set_property -dict { PACKAGE_PIN D30 IOSTANDARD LVCMOS18 } [get_ports { qsfpModSelL[1] }];
 
 ####################
 # PCIe Constraints #

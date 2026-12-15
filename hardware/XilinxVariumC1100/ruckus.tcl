@@ -38,7 +38,7 @@ loadIpCore                    -path "$::DIR_PATH/hbm/HbmDmaBufferV2IpCore.xci"
 # Load the PCIe core
 loadRuckusTcl "$::DIR_PATH/pcie-4x8"
 
-# Adding the Si5345 configurations
+# Adding the Si5394 configurations
 add_files -norecurse "$::DIR_PATH/../XilinxAlveoU55c/pll-config/Si5394A_GT_REFCLK_156MHz.mem"
 add_files -norecurse "$::DIR_PATH/../XilinxAlveoU55c/pll-config/Si5394A_GT_REFCLK_161MHz.mem"
 add_files -norecurse "$::DIR_PATH/../XilinxAlveoU55c/pll-config/Si5394A_GT_REFCLK_156MHz_LCLS-I.mem"

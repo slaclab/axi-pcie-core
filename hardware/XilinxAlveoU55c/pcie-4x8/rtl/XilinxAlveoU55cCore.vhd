@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 -- Company    : SLAC National Accelerator Laboratory
 -------------------------------------------------------------------------------
--- Description: AXI PCIe Core for Xilinx Alveo U55c board (PCIe GEN3 x 16 lanes)
+-- Description: AXI PCIe Core for Xilinx Alveo U55c board (PCIe GEN4 x 8 lanes)
 -- https://www.xilinx.com/products/boards-and-kits/alveo/u55c.html
 -------------------------------------------------------------------------------
 -- This file is part of 'axi-pcie-core'.

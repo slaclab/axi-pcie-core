@@ -26,7 +26,7 @@ Shared vs. Board-Specific Layering
 -----------------------------------
 
 ``shared/rtl/`` holds board-agnostic logic compiled into the ``axi_pcie_core`` VHDL library.
-This includes ``AxiPcieDma``, ``AxiPcieReg``, ``AxiPcieCrossbar``, ``AxiPcieRegWriteDeMux``,
+This includes ``AxiPcieDma``, ``AxiPcieReg``, ``AxiPcieCrossbar``, ``AxiPcieRegWriteMux``,
 and ``AxiPcieSharedPkg`` (which defines the ``HW_TYPE_*`` board identifiers).  Every
 ``<Board>Core`` entity instantiates these same shared modules, so a bug fix or enhancement
 in shared logic benefits all fifteen supported boards simultaneously.
@@ -64,7 +64,7 @@ downstream project's entry point remains unchanged.
 Adding a New Board (overview)
 ------------------------------
 
-Full step-by-step instructions will appear in ``how-to/add_new_board.rst``.  At a high
+Full step-by-step instructions are in :doc:`/how-to/add_new_board`.  At a high
 level, adding a board requires four touchpoints: create ``hardware/<BoardName>/`` with
 the standard subtree layout described above; write ``<BoardName>Core.vhd`` wiring the
 PCIe PHY, shared REG/DMA modules, and board I/O; supply ``AxiPciePkg.vhd`` with the

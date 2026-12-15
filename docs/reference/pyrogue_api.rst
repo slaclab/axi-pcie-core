@@ -297,7 +297,8 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``DataGpuEn``
      - ``0x428``
      - RO
-     - GPU-Direct async core present in firmware; Boolean
+     - Value of ``DATAGPU_EN_G`` at synthesis (set by the application; does not
+       detect the core).  Gates GPU-Direct init in the ``datadev`` driver; Boolean
    * - ``GenSysmon``
      - ``0x42C [0]``
      - RO

@@ -89,7 +89,10 @@ Generics
    * - ``DATAGPU_EN_G``
      - ``boolean``
      - ``false``
-     - Enables the GPU-Direct async data path (``AxiGpuAsyncCore``).
+     - Sets the ``DataGpuEn`` status bit (``PcieAxiVersion`` ``0x428`` bit 0).  No
+       effect on synthesized logic: the application instantiates
+       ``AxiPcieGpuAsyncCore`` and sets this ``true``; the ``datadev`` driver
+       skips GPU-Direct init unless the bit is ``'1'``.
 
 ``DMA_SIZE_G`` sets the width of the DMA stream arrays ``dmaObMasters``,
 ``dmaObSlaves``, ``dmaIbMasters``, ``dmaIbSlaves`` at the top level.  The
@@ -99,9 +102,10 @@ pre-built Vivado AXI Interconnect DCP from
 slave ports (1 PIP write + up to 8 DMA lanes + 1 user GP), leaving no
 room for additional lanes beyond 8.
 
-The per-board ``AXI_PCIE_CONFIG_C`` constant (defined in
-``hardware/<Board>/rtl/AxiPciePkg.vhd``) configures the shared RTL's AXI
-bus width (typically 256-bit data, 64-bit address, 4-bit ID, 8-bit length).
+The per-board ``AXI_PCIE_CONFIG_C`` constant (defined in the board's
+``AxiPciePkg.vhd``) configures the shared RTL's AXI bus: 256-bit or 512-bit
+data (``DATA_BYTES_C`` = 32 or 64, matching the PCIe IP), 64-bit address,
+4-bit ID, 8-bit length.
 
 Ports
 ~~~~~

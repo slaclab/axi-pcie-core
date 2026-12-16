@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 -- Company    : SLAC National Accelerator Laboratory
 -------------------------------------------------------------------------------
--- Description: PCIe Intercommunication Protocol (PIP) Receiver Module
+-- Description: PCIe Intercommunication Protocol (PIP) Transmitter Module
 -- https://docs.google.com/presentation/d/1q2_Do7NnphHalV-whGrYIs9gwy7iVHokBgztF4KVqBk/edit?usp=sharing
 -------------------------------------------------------------------------------
 -- This file is part of 'axi-pcie-core'.

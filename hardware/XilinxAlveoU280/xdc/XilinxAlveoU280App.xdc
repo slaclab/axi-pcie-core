@@ -9,14 +9,14 @@
 ##############################################################################
 
 # HBM Catastrophic Over temperature Output signal to Satellite Controller: active HIGH indicator to Satellite controller to indicate the HBM has exceeds its maximum allowable temperature.
-set_property -dict { PACKAGE_PIN D32 IOSTANDARD LVCMOS12 PULLDOWN TRUE } [get_ports { hbmCatTrip }]
+set_property -dict { PACKAGE_PIN D32 IOSTANDARD LVCMOS18 PULLDOWN TRUE } [get_ports { hbmCatTrip }]
 
 ###########
 # QSFP[0] #
 ###########
 
-set_property PACKAGE_PIN R40 [get_ports { qsfp0RefClkP[0] }] ;# 156.25 MHz
-set_property PACKAGE_PIN R41 [get_ports { qsfp0RefClkN[0] }] ;# 156.25 MHz
+set_property PACKAGE_PIN R40 [get_ports { qsfp0RefClkP[0] }] ;# 161.1328125 MHz
+set_property PACKAGE_PIN R41 [get_ports { qsfp0RefClkN[0] }] ;# 161.1328125 MHz
 set_property PACKAGE_PIN T42 [get_ports { qsfp0RefClkP[1] }] ;# 156.25 MHz
 set_property PACKAGE_PIN T43 [get_ports { qsfp0RefClkN[1] }] ;# 156.25 MHz
 
@@ -44,8 +44,8 @@ set_property PACKAGE_PIN H52 [get_ports { qsfp0RxN[3] }]
 # QSFP[1] #
 ###########
 
-set_property PACKAGE_PIN M42 [get_ports { qsfp1RefClkP[0] }] ;# 156.25 MHz
-set_property PACKAGE_PIN M43 [get_ports { qsfp1RefClkN[0] }] ;# 156.25 MHz
+set_property PACKAGE_PIN M42 [get_ports { qsfp1RefClkP[0] }] ;# 161.1328125 MHz
+set_property PACKAGE_PIN M43 [get_ports { qsfp1RefClkN[0] }] ;# 161.1328125 MHz
 set_property PACKAGE_PIN P42 [get_ports { qsfp1RefClkP[1] }] ;# 156.25 MHz
 set_property PACKAGE_PIN P43 [get_ports { qsfp1RefClkN[1] }] ;# 156.25 MHz
 
@@ -73,10 +73,10 @@ set_property PACKAGE_PIN D52 [get_ports { qsfp1RxN[3] }]
 # Clocks #
 ##########
 
-create_clock -period 6.400 -name qsfp0RefClkP0 [get_ports {qsfp0RefClkP[0]}]
+create_clock -period 6.206 -name qsfp0RefClkP0 [get_ports {qsfp0RefClkP[0]}]
 create_clock -period 6.400 -name qsfp0RefClkP1 [get_ports {qsfp0RefClkP[1]}]
 
-create_clock -period 6.400 -name qsfp1RefClkP0 [get_ports {qsfp1RefClkP[0]}]
+create_clock -period 6.206 -name qsfp1RefClkP0 [get_ports {qsfp1RefClkP[0]}]
 create_clock -period 6.400 -name qsfp1RefClkP1 [get_ports {qsfp1RefClkP[1]}]
 
 set_clock_groups -asynchronous -group [get_clocks -include_generated_clocks {userClkP}] -group [get_clocks -include_generated_clocks {qsfp0RefClkP0}]

@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 -- Company    : SLAC National Accelerator Laboratory
 -------------------------------------------------------------------------------
--- Description: AXI Data Width 16B converter
+-- Description: AXI Data Width 32B converter
 -------------------------------------------------------------------------------
 -- This file is part of 'axi-pcie-core'.
 -- It is subject to the license terms in the LICENSE.txt file found in the
@@ -201,7 +201,7 @@ architecture mapping of AxiPcie32BResize is
 begin
 
    assert ((AXI_DMA_CONFIG_G.DATA_BYTES_C = 32) or (AXI_DMA_CONFIG_G.DATA_BYTES_C = 16) or (AXI_DMA_CONFIG_G.DATA_BYTES_C = 8))
-      report "AxiPcieDma: AXI STREAM DMA must have a byte width of [32,16,8]" severity failure;
+      report "AxiPcie32BResize: AXI STREAM DMA must have a byte width of [32,16,8]" severity failure;
 
    axiRstL <= not(axiRst);
 

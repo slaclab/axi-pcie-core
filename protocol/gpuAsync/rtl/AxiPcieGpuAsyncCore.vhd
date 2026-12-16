@@ -330,9 +330,9 @@ begin
          sAxilReadMaster  => monReadMasters(0),
          sAxilReadSlave   => monReadSlaves(0));
 
-   ---------------------------------
-   -- Monitor the GPU Inbound Stream
-   ---------------------------------
+   ----------------------------------
+   -- Monitor the GPU Outbound Stream
+   ----------------------------------
    U_GpuObAxisMon : entity surf.AxiStreamMonAxiL
       generic map(
          TPD_G            => TPD_G,

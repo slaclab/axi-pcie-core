@@ -16,7 +16,7 @@ loadIpCore      -dir "$::DIR_PATH/ip/${DDR_SPEED}"
 loadConstraints -dir "$::DIR_PATH/ip"
 loadConstraints -dir "$::DIR_PATH/xdc"
 
-# Set the XilinxAlveoU200MigTiming to the end of the process
+# Set the BittWareXupVv8MigTiming to the end of the process
 set_property PROCESSING_ORDER LATE  [get_files {BittWareXupVv8MigTiming.xdc}]
 
 # Bug fix for using MIG cores in Vivado 2017.3 (or later)

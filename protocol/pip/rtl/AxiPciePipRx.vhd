@@ -118,16 +118,6 @@ begin
                -- Set the TDEST w.r.t. Address[15:12]
                v.obMasters(1).tDest(3 downto 0) := pipIbWriteMaster.awaddr(15 downto 12);
 
-               -- Check for enough room in FIFO
-               if (obCtrl.pause = '0') then
-                  -- Set the flags
-                  v.tValid := '1';
-               else
-                  -- Set the flags
-                  v.tValid      := '0';
-                  v.rxDropFrame := '1';
-               end if;
-
                -- Check for SOF condition
                if (pipIbWriteMaster.awaddr(11 downto 0) = 0) then
                   -- Set the SOF flag
@@ -136,6 +126,15 @@ begin
 
                -- Check for data
                if (pipIbWriteMaster.awaddr(23 downto 16) = x"08") then
+                  -- Check for enough room in FIFO
+                  if (obCtrl.pause = '0') then
+                     -- Set the flags
+                     v.tValid := '1';
+                  else
+                     -- Set the flags
+                     v.tValid      := '0';
+                     v.rxDropFrame := '1';
+                  end if;
                   -- Next state
                   v.state := DATA_S;
                else

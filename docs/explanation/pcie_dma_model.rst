@@ -105,7 +105,7 @@ OB path (host → FPGA application), including the return-ring and IRQ paths:
 
     Host (DMA buffers + return rings in host physical memory)
       |
-      |  PCIe lanes (Gen3 x16 or Gen4 x8, board-dependent)
+      |  PCIe lanes (Gen3 x8, Gen3 x16, Gen4 x8 or Gen5 x8, board-dependent)
       |
       v
     PCIe PHY (per-board .dcp wrapper, 250 MHz recovered clock)

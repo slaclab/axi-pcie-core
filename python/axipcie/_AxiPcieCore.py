@@ -178,7 +178,6 @@ class AxiPcieCore(pr.Device):
                     offset = 0x70000,
                 ))
 
-                # Check for the SLAC GEN4 PGP Card
                 if (boardType == 'AbacoPc821Ku085') or (boardType == 'AbacoPc821Ku115'):
                     XIL_DEVICE_G = 'ULTRASCALE'
 
@@ -206,6 +205,7 @@ class AxiPcieCore(pr.Device):
                             enabled = False, # enabled=False because I2C are slow transactions and might "log jam" register transaction pipeline
                         ))
 
+                # Check for the SLAC GEN4 PGP Card
                 elif (boardType == 'SlacPgpCardG4'):
 
                     XIL_DEVICE_G = 'ULTRASCALE'

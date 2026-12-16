@@ -285,7 +285,7 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``AXI_PCIE_CONFIG_C_DATA_BYTES_C``
      - ``0x41C [23:16]``
      - RO
-     - AXI data bus width in bytes (32 for 256-bit bus)
+     - AXI data bus width in bytes (32 = 256-bit, 64 = 512-bit; board-dependent)
    * - ``AppClkFreq``
      - ``0x420``
      - RO
@@ -297,7 +297,8 @@ hash, DNA, uptime counter, ``UserRst`` command) are not listed here. See
    * - ``DataGpuEn``
      - ``0x428``
      - RO
-     - GPU-Direct async core present in firmware; Boolean
+     - Value of ``DATAGPU_EN_G`` at synthesis (set by the application; does not
+       detect the core).  Gates GPU-Direct init in the ``datadev`` driver; Boolean
    * - ``GenSysmon``
      - ``0x42C [0]``
      - RO
@@ -395,7 +396,7 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
    * - ``WriteCount``
      - ``0x08 [9:0]``
      - RO
-     - Number of active write buffers; kernel-managed
+     - Zero-based index of the last active write buffer (buffer count minus 1); kernel-managed
    * - ``WriteEnable``
      - ``0x08 [15]``
      - RO
@@ -403,7 +404,7 @@ and DMA latency measurements for the GPU-direct bypass pipeline.
    * - ``ReadCount``
      - ``0x08 [25:16]``
      - RO
-     - Number of active read buffers; kernel-managed
+     - Zero-based index of the last active read buffer (buffer count minus 1); kernel-managed
    * - ``ReadEnable``
      - ``0x08 [31]``
      - RO

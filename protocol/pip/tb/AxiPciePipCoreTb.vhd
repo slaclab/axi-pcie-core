@@ -27,11 +27,13 @@ use surf.SsiPkg.all;
 library ruckus;
 use ruckus.BuildInfoPkg.all;
 
+library axi_pcie_core;
+
 entity AxiPciePipCoreTb is end AxiPciePipCoreTb;
 
 architecture testbed of AxiPciePipCoreTb is
 
-   constant CLK_PERIOD_C      : time                   := 10 ns;  -- 1 us makes it easy to count clock cycles in sim GUI
+   constant CLK_PERIOD_C      : time                   := 10 ns;  -- 100 MHz
    constant TPD_G             : time                   := CLK_PERIOD_C/4;
    constant PRBS_SEED_SIZE_C  : positive               := 32;
    constant DMA_AXIS_CONFIG_C : AxiStreamConfigType    := ssiAxiStreamConfig(8);

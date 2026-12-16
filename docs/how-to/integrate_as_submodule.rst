@@ -29,8 +29,8 @@ conventional layout is ``firmware/submodules/{axi-pcie-core,surf,ruckus}``):
 Wire it into ruckus.tcl
 -----------------------
 
-In your project's board-level ``ruckus.tcl``, source the ruckus environment
-then load ``axi-pcie-core`` for the target board.  The snippet below follows
+In your project's board-level ``ruckus.tcl``, source the ruckus environment,
+load ``surf``, then load ``axi-pcie-core`` for the target board.  The snippet below follows
 the pattern used by existing board targets (see
 :repo:`hardware/XilinxKcu1500/ruckus.tcl` for a worked example):
 
@@ -39,8 +39,11 @@ the pattern used by existing board targets (see
    # Load RUCKUS environment and library
    source $::env(RUCKUS_PROC_TCL)
 
+   # Load the surf library (axi-pcie-core does not load it)
+   loadRuckusTcl "$::env(TOP_DIR)/submodules/surf"
+
    # Load axi-pcie-core shared RTL, protocol, and board support
-   loadRuckusTcl "$::DIR_PATH/../submodules/axi-pcie-core/hardware/<BoardName>"
+   loadRuckusTcl "$::env(TOP_DIR)/submodules/axi-pcie-core/hardware/<BoardName>"
 
    # Load your project's top-level RTL into the axi_pcie_core library
    loadSource -lib axi_pcie_core -dir "$::DIR_PATH/rtl"
@@ -50,7 +53,12 @@ Replace ``<BoardName>`` with the directory name matching your PCIe carrier
 The full list of supported board directory names is in
 :doc:`/reference/supported_boards`.
 
-The ``loadRuckusTcl`` call chains into
+``axi-pcie-core`` does not load ``surf`` itself (``shared/ruckus.tcl`` only
+checks its version with ``SubmoduleCheck``), so your project must load
+``surf`` before ``axi-pcie-core``.  ruckus defaults ``TOP_DIR`` to two levels
+above the target directory, which is ``firmware/`` in the layout above.
+
+The ``axi-pcie-core`` ``loadRuckusTcl`` call chains into
 ``hardware/<BoardName>/ruckus.tcl``, which in turn sources
 ``shared/ruckus.tcl`` (:repo:`shared/ruckus.tcl`).  That shared script loads
 all board-agnostic RTL (``AxiPcieDma``, ``AxiPcieReg``, ``AxiPcieCrossbar``,

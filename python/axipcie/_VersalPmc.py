@@ -353,16 +353,17 @@ class VersalPmc(pr.Device):
     # register goes through its RemoteVariable's .set()/.get() instead.
     #
     # NOTE: a self-initiated _reqTransaction does NOT apply this Device's own
-    # hub offset (unlike a RemoteVariable's Block, whose address is the full
-    # accumulated offset).  So the DEVICE-RELATIVE `addr` must be turned into an
-    # absolute memory-map address by adding self.address (the device's
-    # accumulated base, e.g. 0x2_0000_0000 for the BAR2-mapped VersalPmc).
+    # hub offset, but every ancestor hub still adds its own offset on the way
+    # up.  So the DEVICE-RELATIVE `addr` must only be shifted by self.offset
+    # (e.g. 0x2_0000_0000 for the BAR2-mapped VersalPmc); adding self.address
+    # would count the ancestor offsets twice.  self.address is used only to
+    # report the absolute address in error messages.
     # =====================================================================
     def _wr32(self, addr, value):
         """Raw 32-bit write (DAC window only); addr is device-relative."""
         abs_addr = self.address + addr
         data = bytearray(int(value & 0xFFFFFFFF).to_bytes(4, 'little'))
-        tid = self._reqTransaction(abs_addr, data, 4, 0, rim.Write)
+        tid = self._reqTransaction(self.offset + addr, data, 4, 0, rim.Write)
         self._waitTransaction(tid)
         err = self._getError()
         if err != '':
@@ -373,7 +374,7 @@ class VersalPmc(pr.Device):
         """Raw 32-bit read (DAC window only); addr is device-relative."""
         abs_addr = self.address + addr
         data = bytearray(4)
-        tid = self._reqTransaction(abs_addr, data, 4, 0, rim.Read)
+        tid = self._reqTransaction(self.offset + addr, data, 4, 0, rim.Read)
         self._waitTransaction(tid)
         err = self._getError()
         if err != '':
@@ -392,7 +393,7 @@ class VersalPmc(pr.Device):
         print('POR_B reset: writing 0x8 to CRP 0x%08X (device will reboot from OSPI)'
               % rel)
         data = bytearray((0x8).to_bytes(4, 'little'))
-        self._reqTransaction(self.address + rel, data, 4, 0, rim.Post)
+        self._reqTransaction(self.offset + rel, data, 4, 0, rim.Post)
 
     # =====================================================================
     # STIG primitives (control-register path; never touch 0xC0000000)

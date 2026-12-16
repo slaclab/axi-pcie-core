@@ -103,9 +103,9 @@ architecture mapping of XilinxKcu1500PcieExtendedCore is
    signal dmaCtrlWriteSlaves  : AxiLiteWriteSlaveArray(2 downto 0);
 
    signal phyReadMaster  : AxiLiteReadMasterType;
-   signal phyReadSlave   : AxiLiteReadSlaveType;
+   signal phyReadSlave   : AxiLiteReadSlaveType  := AXI_LITE_READ_SLAVE_EMPTY_OK_C;
    signal phyWriteMaster : AxiLiteWriteMasterType;
-   signal phyWriteSlave  : AxiLiteWriteSlaveType;
+   signal phyWriteSlave  : AxiLiteWriteSlaveType := AXI_LITE_WRITE_SLAVE_EMPTY_OK_C;
 
    signal intPipIbMaster : AxiWriteMasterType := AXI_WRITE_MASTER_INIT_C;
    signal intPipIbSlave  : AxiWriteSlaveType  := AXI_WRITE_SLAVE_FORCE_C;

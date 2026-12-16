@@ -33,7 +33,7 @@ set_property -dict { PACKAGE_PIN AV21 IOSTANDARD DIFF_SSTL18_I } [get_ports { us
 # PCIe Constraints #
 ####################
 
-# GTH BANK 224 PCIE Lanes 15:12
+# GTY BANK 224 PCIE Lanes 15:12
 set_property package_pin BC1 [get_ports pciRxN[15]]; # PCIE_RX_N_15
 set_property package_pin BC2 [get_ports pciRxP[15]]; # PCIE_RX_P_15
 set_property package_pin BA1 [get_ports pciRxN[14]]; # PCIE_RX_N_14
@@ -51,7 +51,7 @@ set_property package_pin BB5 [get_ports pciTxP[13]]; # PCIE_TX_P_13
 set_property package_pin AV6 [get_ports pciTxN[12]]; # PCIE_TX_N_12
 set_property package_pin AV7 [get_ports pciTxP[12]]; # PCIE_TX_P_12
 
-# GTH BANK 225 PCIE Lanes 11:8
+# GTY BANK 225 PCIE Lanes 11:8
 set_property package_pin AU3 [get_ports pciRxN[11]]; # PCIE_RX_N_11
 set_property package_pin AU4 [get_ports pciRxP[11]]; # PCIE_RX_P_11
 set_property package_pin AT1 [get_ports pciRxN[10]]; # PCIE_RX_N_10
@@ -69,7 +69,7 @@ set_property package_pin AR9 [get_ports pciTxP[9]];  # PCIE_TX_P_9
 set_property package_pin AP6 [get_ports pciTxN[8]];  # PCIE_TX_N_8
 set_property package_pin AP7 [get_ports pciTxP[8]];  # PCIE_TX_P_8
 
-# GTH BANK 226 PCIE 7:4
+# GTY BANK 226 PCIE Lanes 7:4
 set_property package_pin AN3 [get_ports pciRxN[7]]; # PCIE_RX_N_7
 set_property package_pin AN4 [get_ports pciRxP[7]]; # PCIE_RX_P_7
 set_property package_pin AM1 [get_ports pciRxN[6]]; # PCIE_RX_N_6
@@ -87,7 +87,7 @@ set_property package_pin AL9 [get_ports pciTxP[5]]; # PCIE_TX_P_5
 set_property package_pin AK6 [get_ports pciTxN[4]]; # PCIE_TX_N_4
 set_property package_pin AK7 [get_ports pciTxP[4]]; # PCIE_TX_P_4
 
-# GTH BANK 227 PCIE 3:0
+# GTY BANK 227 PCIE Lanes 3:0
 set_property package_pin AJ3 [get_ports pciRxN[3]]; # PCIE_RX_N_3
 set_property package_pin AJ4 [get_ports pciRxP[3]]; # PCIE_RX_P_3
 set_property package_pin AH1 [get_ports pciRxN[2]]; # PCIE_RX_N_2

@@ -50,7 +50,7 @@
 # UltraScale FPGAs Transceivers Wizard IP core-level XDC file
 # ----------------------------------------------------------------------------------------------------------------------
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y8
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y0
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -58,10 +58,10 @@ set_property LOC GTYE4_CHANNEL_X1Y0 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AU1 [get_ports gtyrxn_in[0]]
-#set_property package_pin AU2 [get_ports gtyrxp_in[0]]
-#set_property package_pin AU10 [get_ports gtytxn_out[0]]
-#set_property package_pin AU11 [get_ports gtytxp_out[0]]
+#set_property package_pin BC1 [get_ports gtyrxn_in[0]]
+#set_property package_pin BC2 [get_ports gtyrxp_in[0]]
+#set_property package_pin BC6 [get_ports gtytxn_out[0]]
+#set_property package_pin BC7 [get_ports gtytxp_out[0]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[0].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[0].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[0].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -70,7 +70,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y9
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y1
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -78,10 +78,10 @@ set_property LOC GTYE4_CHANNEL_X1Y1 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AT3 [get_ports gtyrxn_in[1]]
-#set_property package_pin AT4 [get_ports gtyrxp_in[1]]
-#set_property package_pin AT8 [get_ports gtytxn_out[1]]
-#set_property package_pin AT9 [get_ports gtytxp_out[1]]
+#set_property package_pin BB3 [get_ports gtyrxn_in[1]]
+#set_property package_pin BB4 [get_ports gtyrxp_in[1]]
+#set_property package_pin BC10 [get_ports gtytxn_out[1]]
+#set_property package_pin BC11 [get_ports gtytxp_out[1]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[1].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[1].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[1].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -90,7 +90,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y10
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y2
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -98,10 +98,10 @@ set_property LOC GTYE4_CHANNEL_X1Y2 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AR1 [get_ports gtyrxn_in[2]]
-#set_property package_pin AR2 [get_ports gtyrxp_in[2]]
-#set_property package_pin AR6 [get_ports gtytxn_out[2]]
-#set_property package_pin AR7 [get_ports gtytxp_out[2]]
+#set_property package_pin BA1 [get_ports gtyrxn_in[2]]
+#set_property package_pin BA2 [get_ports gtyrxp_in[2]]
+#set_property package_pin BB8 [get_ports gtytxn_out[2]]
+#set_property package_pin BB9 [get_ports gtytxp_out[2]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[2].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[2].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[2].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -110,7 +110,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y11
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y3
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -118,10 +118,10 @@ set_property LOC GTYE4_CHANNEL_X1Y3 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AP3 [get_ports gtyrxn_in[3]]
-#set_property package_pin AP4 [get_ports gtyrxp_in[3]]
-#set_property package_pin AR10 [get_ports gtytxn_out[3]]
-#set_property package_pin AR11 [get_ports gtytxp_out[3]]
+#set_property package_pin BA5 [get_ports gtyrxn_in[3]]
+#set_property package_pin BA6 [get_ports gtyrxp_in[3]]
+#set_property package_pin BA10 [get_ports gtytxn_out[3]]
+#set_property package_pin BA11 [get_ports gtytxp_out[3]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[3].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[3].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[3].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -130,7 +130,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y12
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y4
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -138,10 +138,10 @@ set_property LOC GTYE4_CHANNEL_X1Y4 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AN1 [get_ports gtyrxn_in[4]]
-#set_property package_pin AN2 [get_ports gtyrxp_in[4]]
-#set_property package_pin AP8 [get_ports gtytxn_out[4]]
-#set_property package_pin AP9 [get_ports gtytxp_out[4]]
+#set_property package_pin AY3 [get_ports gtyrxn_in[4]]
+#set_property package_pin AY4 [get_ports gtyrxp_in[4]]
+#set_property package_pin AY8 [get_ports gtytxn_out[4]]
+#set_property package_pin AY9 [get_ports gtytxp_out[4]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[4].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[4].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[4].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -150,7 +150,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y13
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y5
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -158,10 +158,10 @@ set_property LOC GTYE4_CHANNEL_X1Y5 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AN5 [get_ports gtyrxn_in[5]]
-#set_property package_pin AN6 [get_ports gtyrxp_in[5]]
-#set_property package_pin AN10 [get_ports gtytxn_out[5]]
-#set_property package_pin AN11 [get_ports gtytxp_out[5]]
+#set_property package_pin AW1 [get_ports gtyrxn_in[5]]
+#set_property package_pin AW2 [get_ports gtyrxp_in[5]]
+#set_property package_pin AW10 [get_ports gtytxn_out[5]]
+#set_property package_pin AW11 [get_ports gtytxp_out[5]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[5].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[5].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[5].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -170,7 +170,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y14
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y6
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -178,10 +178,10 @@ set_property LOC GTYE4_CHANNEL_X1Y6 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AM3 [get_ports gtyrxn_in[6]]
-#set_property package_pin AM4 [get_ports gtyrxp_in[6]]
-#set_property package_pin AM8 [get_ports gtytxn_out[6]]
-#set_property package_pin AM9 [get_ports gtytxp_out[6]]
+#set_property package_pin AW5 [get_ports gtyrxn_in[6]]
+#set_property package_pin AW6 [get_ports gtyrxp_in[6]]
+#set_property package_pin AV8 [get_ports gtytxn_out[6]]
+#set_property package_pin AV9 [get_ports gtytxp_out[6]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[6].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[6].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[6].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet
@@ -190,7 +190,7 @@ set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_ins
 
 
 
-# Commands for enabled transceiver GTYE4_CHANNEL_X1Y15
+# Commands for enabled transceiver GTYE4_CHANNEL_X1Y7
 # ----------------------------------------------------------------------------------------------------------------------
 
 # Channel primitive location constraint
@@ -198,10 +198,10 @@ set_property LOC GTYE4_CHANNEL_X1Y7 [get_cells -hierarchical -filter {NAME =~ *g
 
 # Channel primitive serial data pin location constraints
 # (Provided as comments for your reference. The channel primitive location constraint is sufficient.)
-#set_property package_pin AL1 [get_ports gtyrxn_in[7]]
-#set_property package_pin AL2 [get_ports gtyrxp_in[7]]
-#set_property package_pin AL10 [get_ports gtytxn_out[7]]
-#set_property package_pin AL11 [get_ports gtytxp_out[7]]
+#set_property package_pin AV3 [get_ports gtyrxn_in[7]]
+#set_property package_pin AV4 [get_ports gtyrxp_in[7]]
+#set_property package_pin AU6 [get_ports gtytxn_out[7]]
+#set_property package_pin AU7 [get_ports gtytxp_out[7]]
 # CPLL calibration block constraints
 create_clock -period 8.0 [get_pins -filter {REF_PIN_NAME=~*O} -of_objects [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[7].*bufg_gt_txoutclkmon_inst}]]
 set_false_path -from [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[7].*U_TXOUTCLK_FREQ_COUNTER/testclk_cnt_reg*}] -to [get_cells -hierarchical -filter {NAME =~ *gen_cpll_cal_inst[7].*U_TXOUTCLK_FREQ_COUNTER/freq_cnt_o_reg*}] -quiet

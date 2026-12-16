@@ -188,8 +188,9 @@ offset ``0x400`` and above.
      - ``BuildStamp``
      - 2047:0
      - RO
-     - 256-byte null-terminated ASCII build string encoding git hash,
-       date, and tool versions (from ``surf.axi.AxiVersion``).
+     - 256-byte null-padded ASCII build string: project, Vivado version,
+       build host, date, and user (from ``surf.axi.AxiVersion``). The git
+       hash is ``GitHash`` at ``0x600``.
    * - ``0x400``
      - ``DMA_SIZE_G``
      - 31:0

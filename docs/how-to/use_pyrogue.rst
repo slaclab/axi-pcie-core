@@ -121,7 +121,7 @@ parent class:
     uptime = av.UpTimeCnt.get()
     print(f'Uptime: {uptime} s')
 
-    # Null-terminated ASCII build-stamp string: date, git hash, user
+    # Null-padded ASCII build-stamp string: project, Vivado version, host, date, user
     stamp = av.BuildStamp.get()
     print(f'BuildStamp: {stamp}')
 

@@ -257,8 +257,8 @@ if __name__ == "__main__":
             promType   = AxiVersion.BOOT_PROM_G.getDisp()
         else:
             print("\n\nNo PROM type detected!!!")
-            print("This is likely due to this PCIe interface not being the primary one on the PCIe card")
-            print("Please use the primary interface which has the PROM type defined for reprogramming the card\n\n")
+            print("Either this PCIe interface is not the primary one on the PCIe card, or this firmware does not support PROM reprogramming (e.g. AlphaDataKu3)")
+            print("Please use the primary interface if the card has one, otherwise reprogram the PROM over JTAG\n\n")
             sys.exit(1)
 
         # Case on PROM type.  Each case picks the primary PROM "memory" (any

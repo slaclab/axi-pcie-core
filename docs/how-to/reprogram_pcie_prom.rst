@@ -112,10 +112,14 @@ not reload the FPGA, so the card keeps running its current image.
 
 .. note::
 
-   On a card with more than one PCIe endpoint, only the primary endpoint
-   reports a defined ``BOOT_PROM_G``. Pointing ``--dev`` at a secondary
-   endpoint stops with ``No PROM type detected!!!``. Use the primary
-   ``/dev/datadev_<N>`` for that card instead.
+   The script stops with ``No PROM type detected!!!`` when ``BOOT_PROM_G``
+   reads ``UNDEFINED`` (``0xFFFFFFFF``). This happens in two cases:
+
+   - ``--dev`` points at a secondary endpoint of a card with more than one
+     PCIe endpoint (the KCU1500 and Varium C1100 ``pcie-extended`` cores).
+     Use the primary ``/dev/datadev_<N>`` for that card instead.
+   - The firmware does not support PROM reprogramming over PCIe, as on the
+     AlphaDataKu3. Reprogram the PROM over JTAG instead.
 
 Command-Line Options
 --------------------
@@ -227,7 +231,9 @@ Troubleshooting
      - ``--path`` has no image files, or root cannot read them. Check with
        ``sudo ls -lath <path>``.
    * - ``No PROM type detected!!!``
-     - ``--dev`` is not the card's primary endpoint. Use the primary one.
+     - ``--dev`` is a secondary endpoint (use the card's primary one), or the
+       firmware does not support PROM reprogramming over PCIe, as on the
+       AlphaDataKu3 (use JTAG).
    * - ``Unable to do rescan due to older driver``
      - The driver predates v6.7.1. The PROM was still programmed; reboot to
        load the new firmware, and update ``aes-stream-drivers``.

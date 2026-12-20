@@ -592,7 +592,7 @@ begin
          generic map (
             TPD_G              => TPD_G,
             -- FIFO Configuration
-            BUFF_FRAME_WIDTH_G => AXI_BUFFER_WIDTH_C-12,  -- Optimized to fix into 1 URAM (12-bit address) for free list
+            BUFF_FRAME_WIDTH_G => AXI_BUFFER_WIDTH_C-12,  -- Optimized to fit into 1 URAM (12-bit address) for free list
             AXI_BUFFER_WIDTH_G => AXI_BUFFER_WIDTH_C,
             SYNTH_MODE_G       => "xpm",
             MEMORY_TYPE_G      => "ultra",

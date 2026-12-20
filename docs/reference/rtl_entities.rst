@@ -777,9 +777,10 @@ Purpose
 VHDL entity in :repo:`shared/rtl/AxiPcieUltrascalePlusIrqFsm.vhd`.  It
 converts the level-sensitive ``dmaIrq`` from ``AxiPcieDma`` into the
 ``usr_irq_req`` / ``usr_irq_ack`` handshake of the Xilinx UltraScale+ XDMA
-(PG195) and Versal CPM AXI Bridge (PG347) user-interrupt interface.  Every
-UltraScale+ board PHY wrapper instantiates it; UltraScale boards drive
-``dmaIrq`` into the PHY's ``intx_msi_request`` input instead.
+(PG195) user-interrupt interface.  Every UltraScale+ board PHY wrapper
+instantiates it; UltraScale boards drive ``dmaIrq`` into the PHY's
+``intx_msi_request`` input instead, and the Versal V80 raises its MSI through
+``XilinxAlveoV80CpmManager`` (see :doc:`/explanation/pcie_dma_model`).
 
 The handshake depends on the interrupt mode the host enabled:
 

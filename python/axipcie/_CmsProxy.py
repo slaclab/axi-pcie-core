@@ -28,7 +28,7 @@ class _Mailbox(pr.Device):
         self._qsfpFailTime = {}
 
         self._queue = queue.Queue()
-        self._pollThread = threading.Thread(target=self._pollWorker)
+        self._pollThread = threading.Thread(target=self._pollWorker, daemon=True)
         self._pollThread.start()
 
         groups = ['NoStream','NoState','NoConfig']

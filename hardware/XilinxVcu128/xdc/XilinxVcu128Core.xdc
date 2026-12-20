@@ -24,15 +24,15 @@ set_property -dict { PACKAGE_PIN BN25 IOSTANDARD LVCMOS18 } [get_ports { qsfpRst
 set_property -dict { PACKAGE_PIN BM25 IOSTANDARD LVCMOS18 } [get_ports { qsfpModPrsL[0] }];
 set_property -dict { PACKAGE_PIN BN24 IOSTANDARD LVCMOS18 } [get_ports { qsfpLpMode[0] }];
 
-set_property -dict { PACKAGE_PIN BN5 IOSTANDARD LVCMOS18 } [get_ports { qsfpModSelL[1] }];
-set_property -dict { PACKAGE_PIN BN6 IOSTANDARD LVCMOS18 } [get_ports { qsfpRstL[1] }];
-set_property -dict { PACKAGE_PIN BN7 IOSTANDARD LVCMOS18 } [get_ports { qsfpModPrsL[1] }];
-set_property -dict { PACKAGE_PIN BP7 IOSTANDARD LVCMOS18 } [get_ports { qsfpLpMode[1] }];
+set_property -dict { PACKAGE_PIN BN5 IOSTANDARD LVCMOS12 } [get_ports { qsfpModSelL[1] }];
+set_property -dict { PACKAGE_PIN BN6 IOSTANDARD LVCMOS12 } [get_ports { qsfpRstL[1] }];
+set_property -dict { PACKAGE_PIN BN7 IOSTANDARD LVCMOS12 } [get_ports { qsfpModPrsL[1] }];
+set_property -dict { PACKAGE_PIN BP7 IOSTANDARD LVCMOS12 } [get_ports { qsfpLpMode[1] }];
 
-set_property -dict { PACKAGE_PIN BM5 IOSTANDARD LVCMOS18 } [get_ports { qsfpModSelL[2] }];
-set_property -dict { PACKAGE_PIN BL6 IOSTANDARD LVCMOS18 } [get_ports { qsfpRstL[2] }];
-set_property -dict { PACKAGE_PIN BM7 IOSTANDARD LVCMOS18 } [get_ports { qsfpModPrsL[2] }];
-set_property -dict { PACKAGE_PIN BN4 IOSTANDARD LVCMOS18 } [get_ports { qsfpLpMode[2] }];
+set_property -dict { PACKAGE_PIN BM5 IOSTANDARD LVCMOS12 } [get_ports { qsfpModSelL[2] }];
+set_property -dict { PACKAGE_PIN BL6 IOSTANDARD LVCMOS12 } [get_ports { qsfpRstL[2] }];
+set_property -dict { PACKAGE_PIN BM7 IOSTANDARD LVCMOS12 } [get_ports { qsfpModPrsL[2] }];
+set_property -dict { PACKAGE_PIN BN4 IOSTANDARD LVCMOS12 } [get_ports { qsfpLpMode[2] }];
 
 set_property -dict { PACKAGE_PIN BK23 IOSTANDARD LVCMOS18 } [get_ports { qsfpModSelL[3] }];
 set_property -dict { PACKAGE_PIN BK24 IOSTANDARD LVCMOS18 } [get_ports { qsfpRstL[3] }];

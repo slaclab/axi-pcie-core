@@ -42,7 +42,7 @@ entity AxiPciePipCore is
       axilReadSlave   : out AxiLiteReadSlaveType;
       axilWriteMaster : in  AxiLiteWriteMasterType;
       axilWriteSlave  : out AxiLiteWriteSlaveType;
-      enableTx        : out slv(NUM_AXIS_G-1 downto 0);
+      enableTx        : out slv(NUM_AXIS_G-1 downto 0);  -- axiClk domain
       -- AXI Stream Interface (axisClk domain)
       axisClk         : in  sl;
       axisRst         : in  sl;
@@ -53,7 +53,7 @@ entity AxiPciePipCore is
       -- AXI4 Interfaces (axiClk domain)
       axiClk          : in  sl;
       axiRst          : in  sl;
-      axiReady        : out sl;
+      axiReady        : out sl;  -- axisClk domain
       sAxiWriteMaster : in  AxiWriteMasterType;
       sAxiWriteSlave  : out AxiWriteSlaveType;
       mAxiWriteMaster : out AxiWriteMasterType;
@@ -152,7 +152,7 @@ begin
          enableTx          => enTx,
          awcache           => awcache,
          remoteBarBaseAddr => remoteBarBaseAddr,
-         axiReady          => axiReady);
+         axiReady          => axiReady);  -- axisClk domain
 
    ------------------------------------
    -- Inbound AXI Stream to AXI4 Layers

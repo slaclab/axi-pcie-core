@@ -56,7 +56,7 @@ entity AxiPciePipReg is
       enableTx          : out slv(NUM_AXIS_G-1 downto 0);
       awcache           : out slv(3 downto 0);
       remoteBarBaseAddr : out Slv32Array(NUM_AXIS_G-1 downto 0);
-      axiReady          : out sl);
+      axiReady          : out sl);  -- axisClk domain
 end AxiPciePipReg;
 
 architecture mapping of AxiPciePipReg is

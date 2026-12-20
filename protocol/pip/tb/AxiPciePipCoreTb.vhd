@@ -145,7 +145,7 @@ begin
          axilReadSlave   => axilReadSlave,
          axilWriteMaster => axilWriteMaster,
          axilWriteSlave  => axilWriteSlave,
-         enableTx        => enableTx,
+         enableTx        => enableTx,  -- axiClk domain
          -- AXI Stream Interface (axisClk domain)
          axisClk         => clk,
          axisRst         => rst,
@@ -156,7 +156,7 @@ begin
          -- AXI4 Interfaces (axiClk domain)
          axiClk          => clk,
          axiRst          => rst,
-         axiReady        => axiReady,
+         axiReady        => axiReady,  -- axisClk domain
          sAxiWriteMaster => axiWriteMaster,
          sAxiWriteSlave  => axiWriteSlave,
          mAxiWriteMaster => axiWriteMaster,

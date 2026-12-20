@@ -316,7 +316,6 @@ if __name__ == "__main__":
             # Get a list of images (.mcs for BPI/SPI PROMs, .pdi for Versal PS)
             imgLst = odict()
 
-            curImageName = AxiVersion.ImageName.get()
             raw_files = glob.glob(f"{args.path}/*.{promExt}*")
 
             for filename in raw_files:
@@ -348,6 +347,10 @@ if __name__ == "__main__":
             # Sort image dict reverse alphabetically
             # This usually puts the newest images first
             imgLst = odict(reversed(sorted(imgLst.items())))
+
+            # ImageName.get() reads the BuildStamp register: do it before the
+            # menu so a read error is not raised after the operator has chosen
+            curImageName = AxiVersion.ImageName.get()
             ent = promptForImageNumber(imgLst)
             # Check every selection against curImageName until it matches, is confirmed, or is Exit
             while (ent is not None) and not os.path.basename(ent[0]).startswith(curImageName):

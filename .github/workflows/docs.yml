@@ -2,7 +2,9 @@ name: Docs
 
 on:
   push:
-    branches: [main, doc-rst]
+    branches: [main]
+  pull_request:
+    branches: [pre-release, main]
   workflow_dispatch: {}
 
 # OIDC permissions: id-token:write lets GitHub exchange an OIDC token for
@@ -13,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

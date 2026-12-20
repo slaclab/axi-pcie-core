@@ -80,8 +80,10 @@ the host depends on the PCIe PHY family:
   Wrappers that leave these inputs unconnected always use the INTx handshake.
 - **UltraScale boards** (KCU1500, KCU105, PC821, AlphaData KU3,
   PgpCard G4): ``dmaIrq`` drives the PHY's ``intx_msi_request`` input
-  directly, and the PCIe IP sends INTx or MSI according to what the host
-  enabled.
+  directly.  The KCU1500 PHYs (standard and extended) advertise
+  single-vector MSI plus INTA, so the IP sends MSI when the host enables it
+  and INTx otherwise.  The KCU105, PC821, AlphaData KU3, and PgpCard G4 PHYs
+  have no MSI capability and always raise legacy INTA.
 - **Versal boards** (V80): the board supports only MSI interrupts.
   ``dmaIrq`` is serviced by ``XilinxAlveoV80CpmManager``, which writes the CPM5
   ``TX_IRQ_CSR`` register (``0xFCEA0E7C``) over the ``sAxiLpd`` port, routed

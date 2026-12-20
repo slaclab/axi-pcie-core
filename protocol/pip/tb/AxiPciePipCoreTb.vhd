@@ -174,9 +174,9 @@ begin
          v.txBusy(i) := txBusy(i) or not(enableTx(i));
          v.trig(i)   := not(r.txBusy(i)) and enableTx(i) and axiReady;
 
-         -- Check for the packet completion
+         -- Check for the start of a new packet (busy rising edge)
          if (txBusy(i) = '1') and (r.txBusy(i) = '0') then
-            -- Sweeping the packet size size
+            -- Sweeping the packet size
             v.packetLength(i) := r.packetLength(i) + 1;
          end if;
 

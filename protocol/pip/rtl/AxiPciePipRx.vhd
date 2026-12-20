@@ -145,7 +145,7 @@ begin
             end if;
          ----------------------------------------------------------------------
          when DATA_S =>
-            -- Check for address valid
+            -- Check for write data valid
             if (pipIbWriteMaster.wvalid = '1') then
 
                -- Accept the transaction
@@ -195,7 +195,7 @@ begin
             -- Set the EOF
             v.obMasters(0).tLast := '1';
 
-            -- Check for address valid
+            -- Check for write data valid
             if (pipIbWriteMaster.wvalid = '1') then
 
                -- Accept the transaction

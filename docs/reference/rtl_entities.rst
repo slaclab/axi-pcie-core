@@ -554,6 +554,7 @@ Ports
      - out
      - ``slv(NUM_AXIS_G-1 downto 0)``
      - Per-channel transmit enable, controlled via AXI-Lite registers.
+       Driven in the ``axiClk`` domain (not ``axilClk``).
    * - **AXI-Stream Interface (axisClk domain)**
      -
      -
@@ -598,7 +599,8 @@ Ports
      - out
      - ``sl``
      - Receive-path depacketizer ``initDone`` (lane 0); used by the simulation
-       testbench to know when the PIP receive side is ready.
+       testbench to know when the PIP receive side is ready. Driven in the
+       ``axisClk`` domain (not ``axiClk``).
    * - ``sAxiWriteMaster``
      - in
      - ``AxiWriteMasterType``

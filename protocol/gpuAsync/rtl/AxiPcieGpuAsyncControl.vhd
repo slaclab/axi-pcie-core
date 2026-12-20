@@ -591,7 +591,7 @@ begin
       axiSlaveDefault(axilEp(1), v.writeSlaves(1), v.readSlaves(1), AXI_RESP_DECERR_C);
 
       --------------------------------------------------------------------------------------------
-      -- readReqList Write-Only: 0x0002_B000:0x0002_BFFF
+      -- readReqList: set by writes to the readReqSize RAM (R/W): 0x0002_B000:0x0002_BFFF
       --------------------------------------------------------------------------------------------
 
       -- Check for a read request from GPU

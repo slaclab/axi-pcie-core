@@ -238,7 +238,7 @@ architecture mapping of AxiPcieReg is
 begin
 
    ---------------------------------------------------------------------------------------------
-   -- Driver Polls the userValues to determine the firmware's configurations and interrupt state
+   -- Driver Polls the userValues to determine the firmware's configurations
    ---------------------------------------------------------------------------------------------
    process(appClkFreq, appRstAxi)
       variable i : natural;
@@ -307,8 +307,10 @@ begin
          when others             => userValues(6)(7 downto 4) <= x"F";
       end case;
 
-      -- Application Reset
+      -- DMA AXI Stream TSTRB enable
       userValues(6)(1) <= ite(DMA_AXIS_CONFIG_G.TSTRB_EN_C, '1', '0');
+
+      -- Application Reset
       userValues(6)(0) <= appRstAxi;
 
       -- PCIE PHY AXI Configuration
@@ -334,7 +336,7 @@ begin
          userValues(i) <= x"00000000";
       end loop;
 
-      -- Set the AXI-Lite crossbar configuration verion number (increment if we change the mapping)
+      -- Set the AXI-Lite crossbar configuration version number (increment if we change the mapping)
       userValues(63) <= x"00000001";
 
    end process;
@@ -702,7 +704,7 @@ begin
          mAxiReadSlaves(0)   => mAxilReadSlave);
 
    ----------------------------------
-   -- Synchronize cardRestIn to appClk
+   -- Synchronize cardResetIn to appClk
    ----------------------------------
    U_AppResetSync1 : entity surf.RstSync
       port map (

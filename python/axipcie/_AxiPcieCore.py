@@ -344,8 +344,6 @@ class AxiPcieCore(pr.Device):
                     ))
 
     def _start(self):
-        super()._start()
-
         # Check if not a simulation and armed for start
         if not (self.sim) and (self.startArmed):
 
@@ -364,6 +362,9 @@ class AxiPcieCore(pr.Device):
                 errMsg = f'ERROR: {self.path}.boardType = {self.boardType} != {self.path}.AxiVersion.PCIE_HW_TYPE_G = {PCIE_HW_TYPE_G}'
                 click.secho(errMsg, bg='red')
                 raise ValueError(errMsg)
+
+        # Start the children after the boardType check, since CmsSubsystem._start() resets the CMS through the proxy
+        super()._start()
 
         # Set the flag
         self.startArmed = False

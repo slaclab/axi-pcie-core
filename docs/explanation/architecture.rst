@@ -79,8 +79,9 @@ AXI-Stream DMA Channels
 ``AxiPcieCrossbar``.  ``AxiPcieCrossbar`` presents ``DMA_SIZE_G + 2`` AXI4
 slave ports feeding a single AXI4 master that connects to the PCIe PHY:
 one PIP write port (slot 0; its read side is unused), up to eight DMA lane
-ports, and one user general-purpose port.  Because the crossbar has a fixed
-budget of 10 slave ports, ``DMA_SIZE_G`` is bounded to 8.
+ports, and one user general-purpose port.  ``DMA_SIZE_G`` selects one of
+eight pre-built AXI Interconnect variants (3 to 10 slave ports) per data
+width; the largest has 10 slave ports, so ``DMA_SIZE_G`` is bounded to 8.
 
 Each DMA lane exposes two AXI-Stream channels to the application:
 

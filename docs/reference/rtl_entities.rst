@@ -75,9 +75,9 @@ Generics
    * - ``DMA_SIZE_G``
      - ``positive range 1 to 8``
      - ``1``
-     - Number of DMA lanes.  Range 1 to 8 is bounded by the 10-port AXI
-       crossbar in ``AxiPcieCrossbar`` (1 PIP write port + up to 8 DMA
-       lanes + 1 user GP port = 10).
+     - Number of DMA lanes.  ``AxiPcieCrossbar`` has ``DMA_SIZE_G + 2``
+       slave ports (1 PIP write port + 1 per DMA lane + 1 user GP port);
+       the largest pre-built crossbar variant has 10, so the range is 1 to 8.
    * - ``DMA_BURST_BYTES_G``
      - ``positive range 256 to 4096``
      - ``256``
@@ -96,11 +96,12 @@ Generics
 
 ``DMA_SIZE_G`` sets the width of the DMA stream arrays ``dmaObMasters``,
 ``dmaObSlaves``, ``dmaIbMasters``, ``dmaIbSlaves`` at the top level.  The
-maximum value of 8 is a hard constraint: the ``AxiPcieCrossbar`` wraps a
-pre-built Vivado AXI Interconnect DCP from
-``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/`` that supports at most 10
-slave ports (1 PIP write + up to 8 DMA lanes + 1 user GP), leaving no
-room for additional lanes beyond 8.
+maximum value of 8 is a hard constraint: ``AxiPcieCrossbar`` instantiates
+one of eight pre-built Vivado AXI Interconnect DCPs per data width from
+``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/``, selected by
+``DMA_SIZE_G`` and ``DATA_BYTES_C``, with ``DMA_SIZE_G + 2`` slave ports
+(3 to 10: 1 PIP write + 1 per DMA lane + 1 user GP).  The largest
+variant has 10 slave ports, leaving no room for additional lanes beyond 8.
 
 The per-board ``AXI_PCIE_CONFIG_C`` constant (defined in the board's
 ``AxiPciePkg.vhd``) configures the shared RTL's AXI bus: 256-bit or 512-bit
@@ -331,10 +332,12 @@ Generics
 
 ``DMA_SIZE_G`` sets the width of the DMA stream arrays exposed at the
 entity boundary.  The maximum of 8 is imposed by
-``AxiPcieCrossbar``, which wraps a pre-built Vivado AXI Interconnect DCP
-(``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/``) with a fixed
-10-slave-port topology: 1 PIP write + up to 8 DMA lanes + 1 user GP =
-10.  Instantiating more than 8 DMA lanes is not possible without a new
+``AxiPcieCrossbar``, which instantiates one of eight pre-built Vivado AXI
+Interconnect DCPs per data width
+(``shared/ip/AxiPcie{16,32,64}BCrossbarIpCore/``), selected by
+``DMA_SIZE_G``, with ``DMA_SIZE_G + 2`` slave ports: 1 PIP write + 1 per
+DMA lane + 1 user GP.  The largest variant has 10 slave ports, so
+instantiating more than 8 DMA lanes is not possible without a new
 DCP.  The descriptor engine (``surf.AxiStreamDmaV2``) supports host
 addresses up to 40 bits wide; the crossbar uses 64-bit addresses
 internally (required for the GPU-Direct and PIP paths) with resizing at

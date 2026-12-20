@@ -17,10 +17,11 @@ application (``dmaObMasters``), which the DMA engine read from the host.
 ``AxiPcieDma`` instantiates one ``AxiStreamDmaV2`` lane for each DMA channel.
 Each lane contains a dedicated IB FIFO (FPGA application → host) and a
 dedicated OB FIFO (host → FPGA application).  The number of lanes is set by
-the ``DMA_SIZE_G`` generic (maximum 8), which is bounded by the
-``AxiPcieCrossbar`` slave-port budget: the crossbar provides 10 AXI4 slave
-ports: one PIP write port (slot 0; its read side is unused), up to eight DMA
-lane ports, and one user general-purpose port.
+the ``DMA_SIZE_G`` generic (maximum 8).  ``AxiPcieCrossbar`` provides
+``DMA_SIZE_G + 2`` AXI4 slave ports: one PIP write port (slot 0; its read
+side is unused), one port per DMA lane, and one user general-purpose port.
+The largest pre-built crossbar variant has 10 slave ports, which is what
+limits ``DMA_SIZE_G`` to 8.
 
 Descriptor Rings
 ----------------

@@ -313,18 +313,13 @@ if __name__ == "__main__":
                 print(f"\n[ERROR]: {args.path} is NOT a directory\n")
                 sys.exit(1)
 
-            # Get a list of images (.mcs for BPI/SPI PROMs, .pdi for Versal PS),
-            # using files whose name matches the current image first
+            # Get a list of images (.mcs for BPI/SPI PROMs, .pdi for Versal PS)
             imgLst = odict()
 
             curImageName = AxiVersion.ImageName.get()
-            prefLst = glob.glob('{}/{}*.{}*'.format(args.path, curImageName, promExt))
             raw_files = glob.glob(f"{args.path}/*.{promExt}*")
 
-            # Combine and deduplicate while preserving order (preferred files first)
-            all_files = prefLst + [f for f in raw_files if f not in prefLst]
-
-            for filename in all_files:
+            for filename in raw_files:
 
                 # Determine suffix
                 if filename.endswith(f".{promExt}.gz"):

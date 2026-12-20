@@ -758,7 +758,7 @@ begin
                v.dmaWrDescAck.dropEn     := not r.writeEnable;
                v.dmaWrDescAck.maxSize    := r.remoteWriteMaxSize;
                v.dmaWrDescAck.contEn     := '0';  -- AXIS frame across multiple DMA not supported on GPU implementation
-               v.dmaWrDescAck.metaEnable := '1';  -- Enable meta for GPU "drop bell"
+               v.dmaWrDescAck.metaEnable := r.writeEnable;  -- No meta write for a dropped frame
                v.dmaWrDescAck.metaAddr   := remoteWriteAddr;  -- "Doorbell" offset
                v.dmaWrDescAck.address    := remoteWriteAddr + DMA_AXI_CONFIG_G.DATA_BYTES_C;  -- Data offset
 

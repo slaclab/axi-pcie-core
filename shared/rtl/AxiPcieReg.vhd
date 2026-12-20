@@ -42,7 +42,7 @@ entity AxiPcieReg is
       DATAGPU_EN_G         : boolean                     := false;
       GEN_SYSMON_G         : boolean                     := true;
       I2C_FAST_EN_G        : boolean                     := false;  -- Non-proxy I2C path at 0x0007_8000
-      DMA_SIZE_G           : positive range 1 to 16      := 1);
+      DMA_SIZE_G           : positive range 1 to 8       := 1);
    port (
       -- AXI4 Interfaces (axiClk domain)
       axiClk              : in  sl;

@@ -2,7 +2,7 @@
 #-----------------------------------------------------------------------------
 # Company    : SLAC National Accelerator Laboratory
 #-----------------------------------------------------------------------------
-#  Description: BPI/SPIx4/SPIx8 Reprogrmming Script
+#  Description: BPI/SPIx4/SPIx8 Reprogramming Script
 #-----------------------------------------------------------------------------
 # This file is part of the 'axi-pcie-core'. It is subject to
 # the license terms in the LICENSE.txt file found in the top-level directory
@@ -191,7 +191,7 @@ if __name__ == "__main__":
         type     = str,
         default  = None,
         required = False,
-        help     = "path to images",
+        help     = "importable Python module that defines ImageDir (overrides --path)",
     )
 
     parser.add_argument(
@@ -258,7 +258,7 @@ if __name__ == "__main__":
         else:
             print("\n\nNo PROM type detected!!!")
             print("This is likely due to this PCIe interface not being the primary one on the PCIe card")
-            print("Please use the primary interface with has the PROM type defined for reprogramming the card\n\n")
+            print("Please use the primary interface which has the PROM type defined for reprogramming the card\n\n")
             sys.exit(1)
 
         # Case on PROM type.  Each case picks the primary PROM "memory" (any
@@ -508,10 +508,10 @@ if __name__ == "__main__":
             sys.exit(1)
 
     else:
-        # Check if rescan and other driver
+        # Check if rescan and older driver
         if args.rescan and (pci_addr == ''):
             print('\nUnable to do rescan due to older driver')
-            print('Update kernel driver to aes-stream-drivers@6.7.1 (other later) for this feature support\n')
+            print('Update kernel driver to aes-stream-drivers@6.7.1 (or later) for this feature support\n')
 
         # Prompt the user to reboot the machine
         print('\nPlease reboot the computer')

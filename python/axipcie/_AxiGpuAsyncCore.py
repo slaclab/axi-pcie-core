@@ -99,7 +99,7 @@ class AxiGpuAsyncCore(pr.Device):
 
         self.add(pr.RemoteVariable(
             name         = 'WriteCount',
-            description  = 'Nubmer of configured write buffers to use (zero inclusive)',
+            description  = 'Number of configured write buffers to use (zero inclusive)',
             offset       = 0x08,
             bitSize      = 10,
             bitOffset    = 0,
@@ -120,7 +120,7 @@ class AxiGpuAsyncCore(pr.Device):
 
         self.add(pr.RemoteVariable(
             name         = 'ReadCount',
-            description  = 'Nubmer of configured read buffers to use (zero inclusive)',
+            description  = 'Number of configured read buffers to use (zero inclusive)',
             offset       = 0x08,
             bitSize      = 10,
             bitOffset    = 16,
@@ -237,7 +237,7 @@ class AxiGpuAsyncCore(pr.Device):
 
         self.add(pr.RemoteVariable(
             name         = 'MinWriteFreeList',
-            description  = 'Minimum number of write buffers availible since CountReset()',
+            description  = 'Minimum number of write buffers available since CountReset()',
             offset       = 0x3C,
             bitSize      = 11,
             disp         = '{}',

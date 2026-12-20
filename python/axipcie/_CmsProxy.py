@@ -106,6 +106,8 @@ class _Mailbox(pr.Device):
             valueBits   = 32,
             valueStride = 32,
             verify      = False,
+            groups      = groups,
+            bulkOpEn    = False,
         ))
 
     def proxyTransaction(self, transaction):

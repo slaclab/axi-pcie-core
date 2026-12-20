@@ -269,6 +269,11 @@ Add a new board-identity constant to
     -- add your new board at the next available value
     constant HW_TYPE_MY_NEW_BOARD_C        : slv(31 downto 0) := x"00_00_00_15";
 
+Two existing constants deviate from that format on purpose:
+``HW_TYPE_XILINX_KCU1500_EXT_C`` (``x"00_00_10_0D"``) and
+``HW_TYPE_XILINX_C1100_EXT_C`` (``x"00_00_10_10"``) set bit 12 to mark the
+second (extended) PCIe core of a board that already has a base constant.
+
 Then pass the new constant to ``AxiPcieReg`` as ``PCIE_HW_TYPE_G`` in
 ``<NewBoard>Core.vhd``:
 
@@ -313,8 +318,9 @@ The board-level ``ruckus.tcl`` is the entry point that downstream project
     # Set the target language for Verilog (suppresses PCIe IP core warnings)
     set_property target_language Verilog [current_project]
 
-    # Check for valid FPGA part number
-    if { $::env(PRJ_PART) != "xc<device>-<speed>-<package>" } {
+    # Check for valid FPGA part number (device-package-speed-temp, e.g.
+    # "xcku115-flvb2104-2-e"; must match PRJ_PART in the Makefile exactly)
+    if { $::env(PRJ_PART) != "xc<device>-<package>-<speed>-<temp>" } {
        puts "\n\nERROR: PRJ_PART was not defined correctly\n\n"; exit -1
     }
 
@@ -370,8 +376,9 @@ in the top-level wrapper, not inside ``<NewBoard>Core`` itself.
 See Also
 --------
 
-* :doc:`/reference/rtl_entities`: full port and generic list for shared RTL
-  entities (``AxiPcieDma``, ``AxiPcieReg``, ``AxiPcieCrossbar``).
+* :doc:`/reference/rtl_entities`: full port and generic list for
+  ``AxiPcieCore``, ``AxiPcieDma``, ``AxiPipCore``, ``AxiGpuAsyncCore`` and
+  ``AxiPcieUltrascalePlusIrqFsm``.
 * :doc:`/reference/supported_boards`: table of all 15 supported boards with
   PCIe generation, memory type, and entity paths.
 * :doc:`/explanation/board_support`: conceptual overview of the

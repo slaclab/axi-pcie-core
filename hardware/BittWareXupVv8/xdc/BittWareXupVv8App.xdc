@@ -160,41 +160,41 @@ set_property PACKAGE_PIN AD35 [get_ports qsfpRecClkN[3]]
 #########################################################
 
 #########################################################
-# GTY Bank 124 Refclk 0 / QSFP-3L / SI5346A CLKOUT2
+# GTY Bank 124 (VU9P) / 128 (VU13P) Refclk 0 / QSFP-3L / SI5346A CLKOUT2
 set_property PACKAGE_PIN AC36 [get_ports qsfpRefClkP[4]]
 set_property PACKAGE_PIN AC37 [get_ports qsfpRefClkN[4]]
 
-# GTY Bank 124 Refclk 1 / QSFP-3L / Not Connected
+# GTY Bank 124 (VU9P) / 128 (VU13P) Refclk 1 / QSFP-3L / Not Connected
 set_property PACKAGE_PIN AB34 [get_ports qsfpRecClkP[4]]
 set_property PACKAGE_PIN AB35 [get_ports qsfpRecClkN[4]]
 #########################################################
 
 #########################################################
-# GTY Bank 125 Refclk 0 / QSFP-3H / SI5346A CLKOUT3
+# GTY Bank 125 (VU9P) / 129 (VU13P) Refclk 0 / QSFP-3H / SI5346A CLKOUT3
 set_property PACKAGE_PIN AA36 [get_ports qsfpRefClkP[5]]
 set_property PACKAGE_PIN AA37 [get_ports qsfpRefClkN[5]]
 
-# GTY Bank 125 Refclk 1 / QSFP-3H / Not Connected
+# GTY Bank 125 (VU9P) / 129 (VU13P) Refclk 1 / QSFP-3H / Not Connected
 set_property PACKAGE_PIN Y34  [get_ports qsfpRecClkP[5]]
 set_property PACKAGE_PIN Y35  [get_ports qsfpRecClkN[5]]
 #########################################################
 
 #########################################################
-# GTY Bank 127 Refclk 0 / QSFP-4L / SI5346B CLKOUT2
+# GTY Bank 127 (VU9P) / 131 (VU13P) Refclk 0 / QSFP-4L / SI5346B CLKOUT2
 set_property PACKAGE_PIN U36 [get_ports qsfpRefClkP[6]]
 set_property PACKAGE_PIN U37 [get_ports qsfpRefClkN[6]]
 
-# GTY Bank 127 Refclk 1 / QSFP-4L / Not Connected
+# GTY Bank 127 (VU9P) / 131 (VU13P) Refclk 1 / QSFP-4L / Not Connected
 set_property PACKAGE_PIN T34 [get_ports qsfpRecClkP[6]]
 set_property PACKAGE_PIN T35 [get_ports qsfpRecClkN[6]]
 #########################################################
 
 #########################################################
-# GTY Bank 131 Refclk 0 / QSFP-4H / SI5346B CLKOUT3
+# GTY Bank 131 (VU9P) / 133 (VU13P) Refclk 0 / QSFP-4H / SI5346B CLKOUT3
 set_property PACKAGE_PIN R36 [get_ports qsfpRefClkP[7]]
 set_property PACKAGE_PIN R37 [get_ports qsfpRefClkN[7]]
 
-# GTY Bank 131 Refclk 1 / QSFP-4H / Not Connected
+# GTY Bank 131 (VU9P) / 133 (VU13P) Refclk 1 / QSFP-4H / Not Connected
 set_property PACKAGE_PIN N36 [get_ports qsfpRecClkP[7]]
 set_property PACKAGE_PIN N37 [get_ports qsfpRecClkN[7]]
 #########################################################
@@ -275,7 +275,7 @@ set_property package_pin AG40 [get_ports qsfpTxP[14]]; # QSFP2_TX_P_6 QSFP Port 
 set_property package_pin AF39 [get_ports qsfpTxN[15]]; # QSFP2_TX_N_7 QSFP Port 1 Output Pin 7
 set_property package_pin AF38 [get_ports qsfpTxP[15]]; # QSFP2_TX_P_7 QSFP Port 1 Output Pin 7
 
-# GTY Bank 128 QSFPDD-3 3:0
+# GTY Bank 124 (VU9P) / 128 (VU13P) QSFPDD-3 3:0
 set_property package_pin AE46 [get_ports qsfpRxN[16]]; # QSFP3_RX_N_0 QSFP Port 2 Input Pin 0
 set_property package_pin AE45 [get_ports qsfpRxP[16]]; # QSFP3_RX_P_0 QSFP Port 2 Input Pin 0
 set_property package_pin AD44 [get_ports qsfpRxN[17]]; # QSFP3_RX_N_1 QSFP Port 2 Input Pin 1
@@ -293,7 +293,7 @@ set_property package_pin AC40 [get_ports qsfpTxP[18]]; # QSFP3_TX_P_2 QSFP Port 
 set_property package_pin AB39 [get_ports qsfpTxN[19]]; # QSFP3_TX_N_3 QSFP Port 2 Output Pin 3
 set_property package_pin AB38 [get_ports qsfpTxP[19]]; # QSFP3_TX_P_3 QSFP Port 2 Output Pin 3
 
-# GTY Bank 129 QSFPDD-3 7:4
+# GTY Bank 125 (VU9P) / 129 (VU13P) QSFPDD-3 7:4
 set_property package_pin AA46 [get_ports qsfpRxN[20]]; # QSFP3_RX_N_4 QSFP Port 2 Input Pin 4
 set_property package_pin AA45 [get_ports qsfpRxP[20]]; # QSFP3_RX_P_4 QSFP Port 2 Input Pin 4
 set_property package_pin Y44  [get_ports qsfpRxN[21]]; # QSFP3_RX_N_5 QSFP Port 2 Input Pin 5
@@ -311,7 +311,7 @@ set_property package_pin W40  [get_ports qsfpTxP[22]]; # QSFP3_TX_P_6 QSFP Port 
 set_property package_pin V39  [get_ports qsfpTxN[23]]; # QSFP3_TX_N_7 QSFP Port 2 Output Pin 7
 set_property package_pin V38  [get_ports qsfpTxP[23]]; # QSFP3_TX_P_7 QSFP Port 2 Output Pin 7
 
-# GTY Bank 131 QSFPDD-4 3:0
+# GTY Bank 127 (VU9P) / 131 (VU13P) QSFPDD-4 3:0
 set_property package_pin N46 [get_ports qsfpRxN[24]]; # QSFP4_RX_N_0 QSFP Port 3 Input Pin 0
 set_property package_pin N45 [get_ports qsfpRxP[24]]; # QSFP4_RX_P_0 QSFP Port 3 Input Pin 0
 set_property package_pin M44 [get_ports qsfpRxN[25]]; # QSFP4_RX_N_1 QSFP Port 3 Input Pin 1
@@ -329,7 +329,7 @@ set_property package_pin L40 [get_ports qsfpTxP[26]]; # QSFP4_TX_P_2 QSFP Port 3
 set_property package_pin J41 [get_ports qsfpTxN[27]]; # QSFP4_TX_N_3 QSFP Port 3 Output Pin 3
 set_property package_pin J40 [get_ports qsfpTxP[27]]; # QSFP4_TX_P_3 QSFP Port 3 Output Pin 3
 
-# GTY Bank 133 QSFPDD-4 7:4
+# GTY Bank 131 (VU9P) / 133 (VU13P) QSFPDD-4 7:4
 set_property package_pin J46 [get_ports qsfpRxN[28]]; # QSFP4_RX_N_4 QSFP Port 3 Input Pin 4
 set_property package_pin J45 [get_ports qsfpRxP[28]]; # QSFP4_RX_P_4 QSFP Port 3 Input Pin 4
 set_property package_pin H44 [get_ports qsfpRxN[29]]; # QSFP4_RX_N_5 QSFP Port 3 Input Pin 5

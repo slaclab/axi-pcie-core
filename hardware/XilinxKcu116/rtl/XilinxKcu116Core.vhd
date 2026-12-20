@@ -199,7 +199,7 @@ begin
          ROGUE_SIM_EN_G       => ROGUE_SIM_EN_G,
          ROGUE_SIM_PORT_NUM_G => ROGUE_SIM_PORT_NUM_G,
          BUILD_INFO_G         => BUILD_INFO_G,
-         XIL_DEVICE_G         => "ULTRASCALE",
+         XIL_DEVICE_G         => "ULTRASCALE_PLUS",
          BOOT_PROM_G          => "SPIx8",
          DRIVER_TYPE_ID_G     => DRIVER_TYPE_ID_G,
          PCIE_HW_TYPE_G       => HW_TYPE_XILINX_KCU116_C,

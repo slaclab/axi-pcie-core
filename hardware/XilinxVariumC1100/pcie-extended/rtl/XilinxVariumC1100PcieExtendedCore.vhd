@@ -206,7 +206,7 @@ begin
          ROGUE_SIM_EN_G       => ROGUE_SIM_EN_G,
          ROGUE_SIM_PORT_NUM_G => ROGUE_SIM_PORT_NUM_G,
          BUILD_INFO_G         => BUILD_INFO_G,
-         XIL_DEVICE_G         => "ULTRASCALE",
+         XIL_DEVICE_G         => "ULTRASCALE_PLUS",
          BOOT_PROM_G          => "NONE",
          EN_DEVICE_DNA_G      => false,
          EN_ICAP_G            => false,

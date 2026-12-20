@@ -174,7 +174,7 @@ begin
          generic map (
             TPD_G              => TPD_G,
             -- FIFO Configuration
-            BUFF_FRAME_WIDTH_G => AXI_BUFFER_WIDTH_C-10,  -- Optimized to fix into 1 BRAM (10-bit address) for free list
+            BUFF_FRAME_WIDTH_G => AXI_BUFFER_WIDTH_C-10,  -- Optimized to fit into 1 BRAM (10-bit address) for free list
             AXI_BUFFER_WIDTH_G => AXI_BUFFER_WIDTH_C,
             SYNTH_MODE_G       => "xpm",
             MEMORY_TYPE_G      => "block",
@@ -224,7 +224,7 @@ begin
                rstIn  => axisRst,
                rstOut => axiReset(i));
 
-         -- Reuse the AxiPcieCrossbar for the MIGT DMA Buffer
+         -- Reuse the AxiPcieCrossbar for the MIG DMA Buffer
          U_XBAR : entity axi_pcie_core.AxiPcieCrossbar
             generic map (
                TPD_G             => TPD_G,

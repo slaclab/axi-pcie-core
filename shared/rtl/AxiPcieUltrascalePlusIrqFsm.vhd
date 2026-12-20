@@ -3,13 +3,12 @@
 -------------------------------------------------------------------------------
 -- Description: AXI PCIe Ultrascale+ IRQ FSM
 --
--- Drives the usr_irq_req / usr_irq_ack handshake for the Xilinx XDMA / CPM5
--- AXI Bridge user-interrupt interface. The ack semantics are identical between
--- PG195 (UltraScale+ XDMA / DMA Bridge Subsystem for PCIe) and PG347 (Versal
--- CPM DMA and Bridge Mode for PCI Express, AXI Bridge for PCIe Interrupts);
--- both explicitly state: "Two acks are generated for legacy interrupt. One
--- ack is generated for MSI/MSI-X interrupts." This FSM therefore drives both
--- IPs with a single shared implementation:
+-- Drives the usr_irq_req / usr_irq_ack handshake of the Xilinx UltraScale+
+-- XDMA / DMA Bridge Subsystem for PCIe user-interrupt interface (PG195), which
+-- states: "Two acks are generated for legacy interrupt. One ack is generated
+-- for MSI/MSI-X interrupts." Only the UltraScale+ PHY wrappers use this FSM;
+-- the Versal Alveo V80 raises its MSI through XilinxAlveoV80CpmManager instead.
+-- The handshake depends on the interrupt mode:
 --   INTX        : ack on req rising edge (Assert_INTA TLP sent)
 --                 AND ack on req falling edge (Deassert_INTA TLP sent)
 --                 -> 6-state two-ack handshake (default).

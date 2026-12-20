@@ -259,7 +259,7 @@ class _Mailbox(pr.Device):
         if resp != 0:
             if (resp == CMS_HOST_MSG_QSFP_FAIL) and (opcode == CMS_OP_BYTE_READ_MODULE_I2C):
                 self._qsfpFailTime[cageSel] = time.monotonic()
-            transaction.error(f'AXIL tranaction failed with RESP: {resp}')
+            transaction.error(f'AXIL transaction failed with RESP: {resp}')
             return
 
         #####################################################################################

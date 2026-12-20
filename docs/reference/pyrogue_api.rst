@@ -65,43 +65,49 @@ directly; instead it assembles a tree of sub-devices at fixed offsets.
      - PCIe PHY link-status registers
    * - ``AxiGpuAsyncCore``
      - ``0x28000``
-     - ``useGpu=True``
+     - ``not sim`` and ``useGpu=True``
      - GPU-Direct async data-path registers; ``gpuShowBuffs`` is passed
        through as ``showBuffers``
    * - ``micron.AxiMicronMt28ew``
      - ``0x30000``
-     - ``useBpi=True``
+     - ``not sim`` and ``useBpi=True``
      - BPI PROM (Micron MT28 or Cypress S29GL)
    * - ``micron.AxiMicronN25Q[0]``
      - ``0x40000``
-     - ``useSpi=True``
+     - ``not sim`` and ``useSpi=True``
      - SPI PROM channel 0
    * - ``micron.AxiMicronN25Q[1]``
      - ``0x50000``
-     - ``useSpi=True``
+     - ``not sim`` and ``useSpi=True``
      - SPI PROM channel 1
    * - ``VersalPmc``
      - ``0x2_0000_0000`` (BAR2, mapped by the driver)
-     - ``usePmc=True``
+     - ``not sim`` and ``usePmc=True``
      - Versal PMC OSPI boot-flash programming (Alveo V80); added disabled and
        enabled by ``updatePcieFpga`` when ``BOOT_PROM_G`` is ``PS``
    * - ``axi.AxiLiteMasterProxy`` (AxilBridge)
      - ``0x70000``
-     - ``not extended``
+     - ``not sim`` and ``not extended``
      - I2C bridge proxy (prevents BAR0 stall on slow I2C transactions)
    * - ``xil.AxiSysMonUltraScale``
      - ``0x24000``
-     - board-specific
+     - ``not sim`` and ``not extended``; board-specific
      - UltraScale/UltraScale+ SysMon (temperature, VCC rails)
-   * - Per-slot transceiver (QSFP/SFP)
+   * - Per-slot transceiver (QSFP/SFP/QSFP-DD)
      - varies
-     - ``boardType`` set
-     - ``xceiver.Qsfp`` / ``xceiver.Sfp`` instances routed via ``AxilBridge`` proxy
+     - ``not sim`` and ``not extended``; ``boardType`` has configurable
+       slots; slot entry not ``None``
+     - ``xceiver.Qsfp`` / ``xceiver.Sfp`` / ``xceiver.QsfpDd`` instances behind
+       the ``AxilBridge`` proxy; on ``XilinxAlveoU55c`` and ``XilinxVariumC1100``
+       they sit behind the ``CmsBridge`` proxy at ``0x0F00_0000`` / ``0x0F10_0000``
 
 **Notes.** At ``_start()`` time, ``AxiPcieCore`` reads ``PCIE_HW_TYPE_G`` from
 ``PcieAxiVersion`` and raises ``ValueError`` if it does not match ``boardType``.
-Pass ``boardType=None`` to skip this check. Pass ``sim=True`` to bypass all hardware
-devices (PCIe PHY, PROM, I2C, SysMon, transceiver) for software co-simulation.
+Pass ``boardType=None`` to skip this check. Pass ``sim=True`` for software
+co-simulation: only ``PcieAxiVersion`` and the two DMA stream monitors are created,
+and every other sub-device (PCIe PHY, ``AxiGpuAsyncCore``, PROM, ``VersalPmc``,
+``AxilBridge`` and the I2C/transceiver devices behind it, SysMon) is skipped even
+when its ``use*`` flag is set.
 The ``transceiverClass`` argument accepts a per-slot list; valid string entries are
 ``'QSFP'``, ``'SFP'``, and ``'QSFP-DD'``.
 

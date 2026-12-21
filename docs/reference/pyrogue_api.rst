@@ -186,19 +186,19 @@ transactions from a peer FPGA over a shared PCIe root complex.
    * - ``RxFrameCnt``
      - ``0x0E0``
      - RO
-     - Total received frames
+     - Received PIP segments delivered to the depacketizer (256 B on the wire, up to 240 B payload; one frame spans several), all lanes
    * - ``RxDropFrameCnt``
      - ``0x0E4``
      - RO
-     - Dropped received frames
+     - Received PIP segments dropped because the Rx FIFO was paused, all lanes
    * - ``TxFrameCnt``
      - ``0x0E8``
      - RO
-     - Total transmitted frames
+     - Transmitted PIP segments (256 B on the wire, up to 240 B payload; one frame spans several), all lanes
    * - ``TxDropFrameCnt``
      - ``0x0EC``
      - RO
-     - Dropped transmitted frames
+     - Transmit PIP segments discarded (lane TX disabled or remote BAR0 base unset/misaligned), all lanes
    * - ``TxAxiErrorCnt``
      - ``0x0F0``
      - RO

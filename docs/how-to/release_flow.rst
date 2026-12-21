@@ -132,7 +132,10 @@ must switch to one of the following alternatives:
 - **Debian package**: install ``fpga-pcie-reprogram-vX.Y.Z_amd64.deb`` from
   the GitHub release assets (covers the firmware-update script use case).
 
-The ``pip install`` path via ``setup.py`` is unaffected and remains supported.
+The ``pip install`` path via ``setup.py`` remains supported from a full git
+clone with tags fetched and GitPython installed, using
+``pip install --no-build-isolation .`` (as the CI ``build-deb-pkg`` job does).
+A plain ``pip install .`` fails because ``setup.py`` imports ``git``.
 
 Upstream Schema Reference
 --------------------------

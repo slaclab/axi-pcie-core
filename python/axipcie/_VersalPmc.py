@@ -75,9 +75,10 @@ class VersalPmc(pr.Device):
         # -----------------------------------------------------------------
         # Exposed registers (manual poking / GUI).  Offsets are the raw Versal
         # physical addresses (this Device sits at the BAR2 base - see class
-        # docstring).  writeFirmwareDac() issues raw 32-bit transactions keyed
-        # off these same offsets (self.<Var>.offset) to mirror the .tcl's
-        # independent mrd/mwr accesses and avoid block read-modify-write.
+        # docstring).  writeFirmwareDac() accesses these through their
+        # RemoteVariable .set()/.get(); raw 32-bit transactions are used only
+        # for the 0xC0000000 DAC window (_wr32/_rd32) and the posted
+        # CRP_RST_PS write in porReset().
         # -----------------------------------------------------------------
 
         # ---- PMC CRP (clock & reset) ----

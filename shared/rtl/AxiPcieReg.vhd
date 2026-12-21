@@ -557,11 +557,9 @@ begin
             axiClk         => axiClk,
             axiRst         => axiRst);
 
-      GEN_VEC : for i in 1 downto 0 generate
-         spiCsL  <= (others => '1');
-         spiSck  <= (others => '1');
-         spiMosi <= (others => '1');
-      end generate GEN_VEC;
+      spiCsL  <= (others => '1');
+      spiSck  <= (others => '1');
+      spiMosi <= (others => '1');
 
    end generate;
 
@@ -617,13 +615,9 @@ begin
       bpiTri  <= '1';
       bpiDin  <= (others => '1');
 
-      GEN_VEC : for i in 1 downto 0 generate
-
-         spiCsL  <= (others => '1');
-         spiSck  <= (others => '1');
-         spiMosi <= (others => '1');
-
-      end generate GEN_VEC;
+      spiCsL  <= (others => '1');
+      spiSck  <= (others => '1');
+      spiMosi <= (others => '1');
 
    end generate;
 

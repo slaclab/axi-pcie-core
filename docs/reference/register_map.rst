@@ -166,8 +166,8 @@ offset ``0x400`` and above.
      - ``FdSerial``
      - 63:0
      - RO
-     - DS2411 1-wire silicon serial number (board-level, when present;
-       from ``surf.axi.AxiVersion``).
+     - Always 0: ``AxiPcieReg`` builds ``surf.axi.AxiVersion`` with
+       ``EN_DS2411_G = false`` (no DS2411 pin), so this register is tied to zero.
    * - ``0x500``
      - ``DeviceId``
      - 31:0

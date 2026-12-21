@@ -112,7 +112,8 @@ constants that the entire shared RTL parameterizes off:
   AWLEN/ARLEN field width).
 
 A single shared RTL codebase under ``shared/rtl/`` serves boards with
-different bus widths (16 B, 32 B, or 64 B data paths) without any
+different bus widths (32 B or 64 B on current boards; the crossbar and
+resizer wrappers also keep a 16 B branch from retired boards) without any
 per-board conditional compilation: the ``AxiPciePkg`` constants drive all
 width-dependent parameters at VHDL elaboration time.
 

@@ -45,8 +45,10 @@ boards with multiple PCIe lane configurations split the PCIe subtree into
 for two worked examples.  When a board uses a PCIe-variant subdirectory, the
 top-level ``<NewBoard>Core.vhd`` lives at
 ``hardware/<NewBoard>/pcie-<variant>/rtl/<NewBoard>Core.vhd`` rather than
-``hardware/<NewBoard>/rtl/<NewBoard>Core.vhd``; the ``ruckus.tcl`` chain selects
-the variant subdirectory based on the downstream project's target.
+``hardware/<NewBoard>/rtl/<NewBoard>Core.vhd``; the board ``ruckus.tcl`` loads
+the variant subdirectory, either hard-coded (U55c, C1100: ``pcie-4x8``) or
+through the ``BUILD_PCIE_GEN4`` environment variable (U50, U280, VCU128: unset
+or ``0`` selects ``pcie-3x16``; the Gen4 branch currently aborts the build).
 
 Reference: :repo:`hardware/XilinxKcu1500/` shows the full directory tree for a
 board with PCIe, DDR4, and a PCIe-extended optional variant.

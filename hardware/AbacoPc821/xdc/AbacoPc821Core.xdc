@@ -13,7 +13,7 @@
 #############################
 
 # NOTE: the STARTUPE3 primitive is used to connect D0 to D3 and FLASH_nCE
-# Flash data 11 downto 0 connects to physical pins 15 downto 4
+# flashData[15:4] connect to flash DQ[15:4]; DQ[3:0] go through STARTUPE3
 
 set_property -dict { PACKAGE_PIN AV21 IOSTANDARD LVCMOS18 } [get_ports flashOeL]
 set_property -dict { PACKAGE_PIN AV22 IOSTANDARD LVCMOS18 } [get_ports flashWeL]

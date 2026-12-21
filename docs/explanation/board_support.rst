@@ -46,7 +46,8 @@ The build system chains from the downstream project inward through four levels:
 
 1. The downstream project's top-level ``ruckus.tcl`` sources
    ``hardware/<BoardName>/ruckus.tcl`` via ``loadRuckusTcl``.
-2. The board ``ruckus.tcl`` sources ``shared/ruckus.tcl`` as its first action.
+2. The board ``ruckus.tcl`` sources ``shared/ruckus.tcl`` (after any board-specific
+   ``VersionCheck`` for a newer Vivado minimum).
 3. ``shared/ruckus.tcl`` calls ``SubmoduleCheck`` to enforce ruckus ≥ v4.33.1 and
    surf ≥ v2.77.0, verifies Vivado version ≥ 2020.1, then loads all of ``shared/rtl/``
    and ``shared/ip/`` into the ``axi_pcie_core`` VHDL library.

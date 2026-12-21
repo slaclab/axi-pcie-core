@@ -338,9 +338,11 @@ Reference: :repo:`hardware/XilinxKcu1500/ruckus.tcl`.
 
 The ``shared/ruckus.tcl`` performs three actions when sourced: it calls
 ``SubmoduleCheck`` to verify the ruckus and surf submodule version locks; it
-asserts Vivado version ≥ 2020.1 (boards using CMS block-design or HBM IP
-require 2024.2+); and it loads all of ``shared/rtl/`` and ``shared/ip/`` into
-the ``axi_pcie_core`` VHDL library before any board-specific sources.
+asserts Vivado version ≥ 2020.1; and it loads all of ``shared/rtl/`` and
+``shared/ip/`` into the ``axi_pcie_core`` VHDL library before any board-specific
+sources.  Boards that need a newer Vivado (see :doc:`/reference/supported_boards`)
+check it with ``VersionCheck`` in their own ``ruckus.tcl`` before sourcing
+``shared/``.
 
 Step 8: Optional DDR4 or HBM memory buffer
 --------------------------------------------
